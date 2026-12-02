@@ -1,0 +1,24 @@
+# dépendances et builds
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets : jamais versionnés (utiliser .env.example)
+.env
+.env.*
+!.env.example
+
+# stockage privé (photos d'incident, exports)
+storage/
+
+# journaux et systèmes
+npm-debug.log*
+.DS_Store
+Thumbs.db
+~$*
+.vscode/*
+!.vscode/extensions.json

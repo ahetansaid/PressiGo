@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pressing-App — Pistes d'identité visuelle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{font-size:100%}
+  body{font-family:system-ui,"Segoe UI",Roboto,sans-serif;font-size:1rem;line-height:1.5;color:#1f2328;background:#eceae6}
+  .skip{position:absolute;left:-999px;top:0;background:#111;color:#fff;padding:.75rem 1rem;z-index:9}
+  .skip:focus{left:0}
+  :focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+  header.page{max-width:1240px;margin:0 auto;padding:2.5rem 1.5rem 1rem}
+  header.page h1{font-size:2rem;line-height:1.2}
+  header.page p{max-width:70ch;margin-top:.5rem;color:#454b52}
+  main{max-width:1240px;margin:0 auto;padding:1rem 1.5rem 4rem;display:grid;gap:2rem}
+
+  /* ---------- une piste ---------- */
+  .piste{background:var(--fond);color:var(--texte);border-radius:20px;overflow:hidden;
+         box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 30px rgba(0,0,0,.08);font-family:var(--police)}
+  .piste__tete{display:flex;flex-wrap:wrap;gap:1.5rem 2rem;align-items:center;justify-content:space-between;
+         padding:2rem 2rem 1.5rem;border-bottom:1px solid var(--bord)}
+  .lettre{font-size:.875rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--texte-doux)}
+  .marque{display:flex;align-items:center;gap:.9rem;margin-top:.35rem}
+  .marque svg{width:52px;height:52px;flex-shrink:0}
+  .marque h2{font-family:var(--police-titre);font-size:2.5rem;line-height:1;font-weight:var(--poids-titre);letter-spacing:var(--lettrage-titre);color:var(--primaire)}
+  .devise{margin-top:.5rem;font-size:1.0625rem;color:var(--texte-doux)}
+  .intention{max-width:46ch;font-size:1rem;color:var(--texte)}
+  .intention strong{color:var(--primaire)}
+
+  .piste__corps{display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.15fr) minmax(300px,1.15fr);gap:1.5rem;padding:1.5rem 2rem 2rem}
+  @media (max-width:1060px){.piste__corps{grid-template-columns:1fr 1fr}.bloc--palette{grid-column:1/-1}}
+  @media (max-width:700px){.piste__corps{grid-template-columns:1fr;padding:1.25rem}.piste__tete{padding:1.5rem 1.25rem 1.25rem}}
+  h3{font-size:.8125rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--texte-doux);margin-bottom:.75rem}
+
+  /* palette */
+  .nuancier{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
+  .nuance{border-radius:12px;overflow:hidden;border:1px solid var(--bord);background:var(--surface)}
+  .nuance i{display:block;height:56px}
+  .nuance div{padding:.5rem .65rem;font-size:.875rem;line-height:1.35}
+  .nuance b{display:block;font-weight:700}
+  .nuance code{font-family:ui-monospace,Consolas,monospace;font-size:.8125rem;color:var(--texte-doux)}
+  .nuance .ratio{display:inline-flex;align-items:center;gap:.25rem;margin-top:.15rem;font-size:.8125rem;font-weight:600}
+  .typo{margin-top:1rem;padding:1rem;border-radius:12px;background:var(--surface);border:1px solid var(--bord)}
+  .typo .t{font-family:var(--police-titre);font-weight:var(--poids-titre);font-size:1.5rem;line-height:1.2;color:var(--texte)}
+  .typo .c{margin-top:.35rem;font-size:1rem;color:var(--texte)}
+  .typo small{display:block;margin-top:.5rem;font-size:.875rem;color:var(--texte-doux)}
+
+  /* maquette téléphone */
+  .tel{background:var(--surface);border:1px solid var(--bord);border-radius:28px;padding:14px;max-width:360px;
+       box-shadow:0 8px 24px rgba(0,0,0,.08)}
+  .tel__barre{display:flex;align-items:center;justify-content:space-between;padding:.25rem .35rem .75rem;font-size:.875rem;color:var(--texte-doux)}
+  .tel__barre b{font-family:var(--police-titre);font-weight:var(--poids-titre);font-size:1.125rem;color:var(--primaire)}
+  .carte{border:1px solid var(--bord);border-radius:16px;padding:1rem;background:var(--fond)}
+  .carte + .carte{margin-top:.75rem}
+  .ligne{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem}
+  .num{font-weight:700;font-size:1rem}
+  .client{font-size:1rem;color:var(--texte-doux)}
+  .meta{display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin-top:.5rem;font-size:.9375rem;color:var(--texte)}
+  .meta span{display:inline-flex;align-items:center;gap:.35rem}
+  .meta svg{width:18px;height:18px;flex-shrink:0;color:var(--texte-doux)}
+
+  .etapes{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:.9rem}
+  .etapes li{height:8px;border-radius:99px;background:var(--rail)}
+  .etapes li.fait{background:var(--primaire)}
+  .etapes li.encours{background:repeating-linear-gradient(-45deg,var(--primaire) 0 5px,var(--primaire-clair) 5px 10px)}
+  .etape-txt{display:flex;align-items:center;gap:.45rem;margin-top:.55rem;font-size:.9375rem;font-weight:600}
+  .etape-txt svg{width:20px;height:20px;color:var(--primaire)}
+
+  .puce{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .6rem;border-radius:99px;font-size:.875rem;font-weight:700;white-space:nowrap}
+  .puce svg{width:16px;height:16px}
+  .puce--retard{background:var(--alerte-fond);color:var(--alerte)}
+  .puce--ok{background:var(--succes-fond);color:var(--succes)}
+
+  .bouton{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:48px;margin-top:.9rem;
+          border:0;border-radius:12px;background:var(--primaire);color:var(--sur-primaire);font:inherit;font-weight:700;font-size:1.0625rem;cursor:pointer}
+  .bouton:hover{background:var(--primaire-fonce)}
+  .bouton svg{width:22px;height:22px}
+  .bouton--second{background:transparent;color:var(--primaire);border:2px solid var(--primaire);margin-top:.5rem}
+  .bouton--second:hover{background:var(--primaire-clair)}
+  .bouton--accent{background:var(--accent);color:var(--sur-accent)}
+  .bouton--accent:hover{filter:brightness(.95);background:var(--accent)}
+
+  /* atelier (tablette) */
+  .atelier{background:var(--surface);border:1px solid var(--bord);border-radius:20px;padding:1rem;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+  .atelier__tete{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.75rem}
+  .colonne-titre{display:flex;align-items:center;gap:.5rem;font-family:var(--police-titre);font-weight:var(--poids-titre);font-size:1.25rem}
+  .colonne-titre svg{width:26px;height:26px;color:var(--primaire)}
+  .compteur{font-size:.9375rem;font-weight:700;color:var(--texte-doux)}
+  .articles{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.6rem}
+  .articles span{font-size:.875rem;padding:.2rem .55rem;border-radius:8px;background:var(--rail);color:var(--texte)}
+  .note{margin-top:1rem;font-size:.875rem;color:var(--texte-doux)}
+
+  /* ---------- variables des 3 pistes ---------- */
+  .piste--a{ /* NAVETTE */
+    --police:"Manrope",system-ui,sans-serif; --police-titre:"Manrope",system-ui,sans-serif; --poids-titre:800; --lettrage-titre:-.02em;
+    --fond:#F6F3EC; --surface:#FFFFFF; --texte:#1B2430; --texte-doux:#4A5562; --bord:#DED8CB; --rail:#E9E4D8;
+    --primaire:#1E3A5F; --primaire-fonce:#152A46; --primaire-clair:#DCE6F2; --sur-primaire:#FFFFFF;
+    --accent:#B45309; --sur-accent:#FFFFFF;
+    --alerte:#9F1239; --alerte-fond:#FDE7EC; --succes:#166534; --succes-fond:#DCFCE7;
+  }
+  .piste--b{ /* AMIDON */
+    --police:"Plus Jakarta Sans",system-ui,sans-serif; --police-titre:"Plus Jakarta Sans",system-ui,sans-serif; --poids-titre:800; --lettrage-titre:-.03em;
+    --fond:#F3F8F7; --surface:#FFFFFF; --texte:#0F2A28; --texte-doux:#43605D; --bord:#D3E3E0; --rail:#E3EEEC;
+    --primaire:#0F5F5A; --primaire-fonce:#0B4744; --primaire-clair:#D5EEEB; --sur-primaire:#FFFFFF;
+    --accent:#FACC15; --sur-accent:#1F1A05;
+    --alerte:#9A3412; --alerte-fond:#FFEDD5; --succes:#166534; --succes-fond:#DCFCE7;
+  }
+  .piste--c{ /* NUIT — inspirée de la maquette sombre violet/menthe */
+    --police:"Sora",system-ui,sans-serif; --police-titre:"Sora",system-ui,sans-serif; --poids-titre:700; --lettrage-titre:-.02em;
+    --fond:#0F0B1E; --surface:#1A1530; --texte:#F1EEFB; --texte-doux:#B9B2D3; --bord:#2E2850; --rail:#2A2447;
+    --primaire:#5EEAD4; --primaire-fonce:#2DD4BF; --primaire-clair:#133A39; --sur-primaire:#062A26;
+    --accent:#A78BFA; --sur-accent:#1B1036;
+    --alerte:#FDA4AF; --alerte-fond:#3B1222; --succes:#86EFAC; --succes-fond:#0F2E1D;
+  }
+  .piste--c .tel,.piste--c .atelier{box-shadow:0 0 0 1px rgba(167,139,250,.15),0 18px 40px rgba(0,0,0,.45)}
+  .piste--c .bouton--second:hover{background:var(--primaire-clair)}
+
+  /* frise de suivi verticale (inspiration « Live order tracking ») */
+  .frise{list-style:none;margin-top:.75rem;position:relative}
+  .frise li{display:grid;grid-template-columns:28px 1fr auto;gap:.6rem;align-items:center;padding:.3rem 0;font-size:.9375rem;position:relative}
+  .frise li::before{content:"";position:absolute;left:13px;top:-50%;height:100%;width:2px;background:var(--rail);z-index:0}
+  .frise li:first-child::before{display:none}
+  .frise li.fait::before,.frise li.encours::before{background:var(--primaire)}
+  .frise .pt{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--rail);color:var(--texte-doux);position:relative;z-index:1}
+  .frise .pt svg{width:16px;height:16px}
+  .frise li.fait .pt{background:var(--primaire);color:var(--sur-primaire)}
+  .frise li.encours .pt{background:var(--primaire-clair);color:var(--primaire);box-shadow:0 0 0 2px var(--primaire)}
+  .frise li.encours .lib{font-weight:700}
+  .frise time{font-size:.875rem;color:var(--texte-doux);font-variant-numeric:tabular-nums}
+  /* barre d'onglets */
+  .onglets{display:grid;grid-template-columns:repeat(4,1fr);margin-top:.75rem;border-top:1px solid var(--bord);padding-top:.5rem}
+  .onglets a{display:flex;flex-direction:column;align-items:center;gap:.15rem;min-height:48px;justify-content:center;font-size:.8125rem;color:var(--texte-doux);text-decoration:none;border-radius:10px}
+  .onglets a svg{width:22px;height:22px}
+  .onglets a[aria-current]{color:var(--primaire);font-weight:700}
+
+  footer.page{max-width:1240px;margin:0 auto;padding:0 1.5rem 3rem;color:#454b52;font-size:.9375rem}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#pistes">Aller au contenu</a>
+
+<!-- icônes réutilisées -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-etiq" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-lavage" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3c3.5 4.2 6 7.4 6 10.5A6 6 0 0 1 6 13.5C6 10.4 8.5 7.2 12 3z"/></symbol>
+  <symbol id="i-tri" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/></symbol>
+  <symbol id="i-repas" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 17h18c0-5-3.5-9-9-9H8M3 17l1.5-4H12M7 21h10"/></symbol>
+  <symbol id="i-range" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 7l9-4 9 4v10l-9 4-9-4V7zm0 0l9 4 9-4M12 11v10"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-sac" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M5 8h14l-1 13H6L5 8zm4 0V6a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-alerte" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M12 3l10 18H2L12 3z"/><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 10v5M12 18v.01"/></symbol>
+  <symbol id="i-incid" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 7v6M12 16.5v.01"/></symbol>
+  <symbol id="i-pers" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></symbol>
+</svg>
+
+<header class="page">
+  <h1>Pressing-App — trois pistes d'identité</h1>
+  <p>Chaque piste propose un nom d'outil, une palette, une typographie, et les montre sur deux vrais écrans :
+     la carte de suivi du <strong>partenaire</strong> (téléphone) et la carte de l'<strong>atelier</strong> (tablette).
+     Les contrastes sont calculés en direct et doivent atteindre 4,5:1 pour le texte (WCAG 2.2 AA).</p>
+</header>
+
+<main id="pistes" tabindex="-1">
+</main>
+
+<footer class="page">
+  <p>Les données affichées sont fictives. Les étapes sont toujours indiquées par une icône <em>et</em> un libellé, jamais par la couleur seule.</p>
+</footer>
+
+<template id="tpl">
+  <section class="piste" aria-labelledby="">
+    <div class="piste__tete">
+      <div>
+        <p class="lettre"></p>
+        <div class="marque"><span class="logo"></span><h2></h2></div>
+        <p class="devise"></p>
+      </div>
+      <p class="intention"></p>
+    </div>
+    <div class="piste__corps">
+      <div class="bloc bloc--palette">
+        <h3>Palette et contrastes</h3>
+        <div class="nuancier"></div>
+        <div class="typo"><p class="t">Commande prête à récupérer</p><p class="c">7 articles · promise le jeudi 10 décembre</p><small class="polices"></small></div>
+      </div>
+
+      <div class="bloc">
+        <h3>Partenaire · téléphone</h3>
+        <div class="tel">
+          <div class="tel__barre"><b class="nom-court"></b><span>Mes commandes</span></div>
+          <article class="carte">
+            <div class="ligne"><span class="num">CMD-0142</span><span class="puce puce--retard"><svg><use href="#i-alerte"/></svg>En retard · 1 j</span></div>
+            <p class="client">Mme Adjovi K. · Cadjèhoun</p>
+            <div class="meta"><span><svg><use href="#i-sac"/></svg>7 articles</span><span><svg><use href="#i-cal"/></svg>Promise mer. 9 déc.</span></div>
+            <ol class="frise" aria-label="Avancement : étape 4 sur 5">
+              <li class="fait"><span class="pt"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span class="lib">Reçue et vérifiée</span><time>lun. 8h40</time></li>
+              <li class="fait"><span class="pt"><svg aria-hidden="true"><use href="#i-etiq"/></svg></span><span class="lib">Étiquetage</span><time>lun. 9h10</time></li>
+              <li class="fait"><span class="pt"><svg aria-hidden="true"><use href="#i-lavage"/></svg></span><span class="lib">Lavage</span><time>lun. 11h05</time></li>
+              <li class="fait"><span class="pt"><svg aria-hidden="true"><use href="#i-tri"/></svg></span><span class="lib">Tri</span><time>mar. 8h30</time></li>
+              <li class="encours"><span class="pt"><svg aria-hidden="true"><use href="#i-repas"/></svg></span><span class="lib">Repassage · en cours</span><time>mar. 9h15</time></li>
+              <li><span class="pt"><svg aria-hidden="true"><use href="#i-range"/></svg></span><span class="lib">Rangement</span><time>—</time></li>
+            </ol>
+          </article>
+          <article class="carte">
+            <div class="ligne"><span class="num">CMD-0138</span><span class="puce puce--ok"><svg><use href="#i-check"/></svg>Prête</span></div>
+            <p class="client">M. Houénou S. · Akpakpa</p>
+            <div class="meta"><span><svg><use href="#i-sac"/></svg>4 articles</span><span><svg><use href="#i-cal"/></svg>Promise jeu. 10 déc.</span></div>
+            <button class="bouton" type="button"><svg aria-hidden="true"><use href="#i-sac"/></svg>Je récupère au pressing</button>
+          </article>
+          <nav class="onglets" aria-label="Navigation partenaire">
+            <a href="#" aria-current="page"><svg aria-hidden="true"><use href="#i-sac"/></svg>Commandes</a>
+            <a href="#"><svg aria-hidden="true"><use href="#i-etiq"/></svg>Nouvelle</a>
+            <a href="#"><svg aria-hidden="true"><use href="#i-pers"/></svg>Clients</a>
+            <a href="#"><svg aria-hidden="true"><use href="#i-cal"/></svg>Solde</a>
+          </nav>
+        </div>
+      </div>
+
+      <div class="bloc">
+        <h3>Atelier · tablette</h3>
+        <div class="atelier">
+          <div class="atelier__tete"><p class="colonne-titre"><svg aria-hidden="true"><use href="#i-lavage"/></svg>Lavage</p><span class="compteur">3 commandes</span></div>
+          <article class="carte">
+            <div class="ligne"><span class="num">CMD-0139</span><span class="client"><svg width="16" height="16" aria-hidden="true" style="vertical-align:-3px"><use href="#i-pers"/></svg> Rodrigue A.</span></div>
+            <div class="articles"><span>3 chemises</span><span>2 pantalons</span><span>1 boubou bazin</span><span>1 drap</span></div>
+            <button class="bouton" type="button"><svg aria-hidden="true"><use href="#i-check"/></svg>Valider le lavage</button>
+            <button class="bouton bouton--second" type="button"><svg aria-hidden="true"><use href="#i-incid"/></svg>Signaler un problème</button>
+          </article>
+          <button class="bouton bouton--accent" type="button"><svg aria-hidden="true"><use href="#i-etiq"/></svg>Imprimer les étiquettes</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+const PISTES = [
+  { cls:"piste--a", lettre:"Piste A", nom:"Navette", court:"Navette", devise:"Chaque article, suivi d'une main à l'autre.",
+    intention:"<strong>Confiance et logistique.</strong> Bleu nuit sérieux, fond lin, accent ambre pour les actions fortes. L'outil évoque un circuit fiable, comme un registre bien tenu : idéal pour rassurer sur la traçabilité et les litiges.",
+    polices:"Manrope pour tout (titres 800, texte 400–600) : lisible, moderne, très bon rendu sur petits écrans.",
+    nuances:[["Primaire","--primaire"],["Accent","--accent"],["Texte","--texte"],["Fond","--fond"]],
+    logo:`<svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#1E3A5F"/><path d="M13 30c6-10 20-10 26 0" fill="none" stroke="#F6F3EC" stroke-width="3.5" stroke-linecap="round"/><path d="M34 24l5 6-7 2" fill="none" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="30" r="3" fill="#F6F3EC"/></svg>` },
+  { cls:"piste--b", lettre:"Piste B", nom:"Amidon", court:"Amidon", devise:"Propre, net, vérifié.",
+    intention:"<strong>Fraîcheur et propreté.</strong> Vert d'eau profond qui évoque l'eau claire, jaune soleil réservé aux fonds d'accent (jamais en texte sur fond clair). Ambiance vive et positive, très lisible en atelier lumineux.",
+    polices:"Plus Jakarta Sans (titres 800, texte 400–600) : géométrique, chaleureuse, chiffres bien distincts.",
+    nuances:[["Primaire","--primaire"],["Accent (fond)","--accent"],["Texte","--texte"],["Fond","--fond"]],
+    logo:`<svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="26" fill="#0F5F5A"/><path d="M26 11c5 6 9 10.5 9 15a9 9 0 0 1-18 0c0-4.5 4-9 9-15z" fill="#F3F8F7"/><circle cx="36" cy="15" r="4" fill="#FACC15"/></svg>` },
+  { cls:"piste--c", lettre:"Piste C · d'après votre inspiration sombre", nom:"Nuit", court:"Nuit", devise:"Le circuit en temps réel, même tard le soir.",
+    intention:"<strong>Moderne et technologique.</strong> Fond nuit violet, menthe lumineuse pour les actions, lilas en accent. Très marquant, mais moins lisible en plein soleil sur un téléphone d'entrée de gamme : je le recommande plutôt en <strong>thème sombre optionnel</strong>, à côté d'un thème clair.",
+    polices:"Sora (titres 700, texte 400–600) : géométrique, technique, chiffres nets.",
+    nuances:[["Primaire (menthe)","--primaire"],["Accent (lilas, fond)","--accent"],["Texte","--texte"],["Fond","--fond"]],
+    logo:`<svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="16" fill="#1A1530" stroke="#2E2850"/><path d="M14 33c5-12 19-12 24 0" fill="none" stroke="#5EEAD4" stroke-width="3.5" stroke-linecap="round"/><circle cx="38" cy="33" r="3.5" fill="#A78BFA"/><circle cx="14" cy="33" r="3.5" fill="#5EEAD4"/></svg>` },
+];
+
+/* contraste WCAG */
+function lum(hex){ const c=hex.replace('#','').match(/../g).map(h=>parseInt(h,16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)); return .2126*c[0]+.7152*c[1]+.0722*c[2]; }
+function ratio(a,b){ const [x,y]=[lum(a),lum(b)].sort((m,n)=>n-m); return (x+.05)/(y+.05); }
+
+const main=document.getElementById("pistes"), tpl=document.getElementById("tpl");
+PISTES.forEach((p,i)=>{
+  const n=tpl.content.cloneNode(true), s=n.querySelector(".piste");
+  s.classList.add(p.cls); s.setAttribute("aria-labelledby","titre-"+i);
+  n.querySelector(".lettre").textContent=p.lettre;
+  const h=n.querySelector("h2"); h.textContent=p.nom; h.id="titre-"+i;
+  n.querySelector(".logo").innerHTML=p.logo;
+  n.querySelector(".devise").textContent=p.devise;
+  n.querySelector(".intention").innerHTML=p.intention;
+  n.querySelector(".polices").textContent=p.polices;
+  n.querySelector(".nom-court").textContent=p.court;
+  main.appendChild(n);
+  const css=getComputedStyle(s), v=k=>css.getPropertyValue(k).trim();
+  const fond=v("--fond"), blanc="#FFFFFF";
+  const nuancier=s.querySelector(".nuancier");
+  p.nuances.forEach(([lib,k])=>{
+    const hex=v(k);
+    let mesure, cible;
+    if(k==="--fond"){ mesure=ratio(v("--texte"),hex); cible="texte sur ce fond"; }
+    else if(k==="--accent" && v("--sur-accent")!=="#FFFFFF"){ mesure=ratio(v("--sur-accent"),hex); cible="texte foncé dessus"; }
+    else if(k==="--texte"){ mesure=ratio(hex,fond); cible="sur le fond"; }
+    else { mesure=ratio(hex,fond); cible="en texte sur le fond"; }
+    const ok=mesure>=4.5;
+    const d=document.createElement("div"); d.className="nuance";
+    d.innerHTML=`<i style="background:${hex}"></i><div><b>${lib}</b><code>${hex}</code><br>
+      <span class="ratio">${ok?"✓":"✗"} ${mesure.toFixed(1).replace('.',',')}:1 ${cible}</span></div>`;
+    nuancier.appendChild(d);
+  });
+});
+</script>
+</body>
+</html>

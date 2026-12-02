@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pressing-App · Pistes soft</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* Mise en page : îlot de navigation flottant + scène par piste = bloc identité puis mosaïque (bento) de 4 écrans réels.
+   Chaque piste est un univers visuel assumé (clair / sombre / éditorial) : les couleurs sont fixées par piste. */
+:root{
+  --spring:cubic-bezier(.32,.72,0,1);
+  --f-corps:"Geist",ui-sans-serif,system-ui,"Segoe UI",sans-serif;
+  --f-chiffre:"Geist Mono",ui-monospace,Consolas,monospace;
+  /* valeurs par défaut = Coton */
+  --bg:#F1F2F5; --shell:rgba(20,24,40,.035); --core:#FFFFFF; --ink:#15171C; --ink2:#575E6A; --line:rgba(20,24,40,.075);
+  --hi:rgba(255,255,255,.9); --ambient:0 24px 60px -24px rgba(30,40,80,.18),0 2px 6px -2px rgba(30,40,80,.06);
+  --accent:#4453D6; --accent-soft:#E9EBFD; --on-accent:#FFFFFF;
+  --t1:#DDF5EA; --i1:#0F5132; --t2:#DCEEFF; --i2:#0B4A7A; --t3:#ECE6FF; --i3:#4B2E9E; --t4:#FFE7DB; --i4:#8A3412; --t5:#FFF3C4; --i5:#6B5200;
+  --warn:#B4232C; --warn-bg:#FDE8E8; --ok:#0F6B3E; --ok-bg:#DDF5EA;
+  --f-titre:"Geist",ui-sans-serif,system-ui,sans-serif; --w-titre:600; --track-titre:-.045em; --style-titre:normal;
+  color-scheme:light;
+}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-corps);font-size:1rem;line-height:1.5;
+  -webkit-font-smoothing:antialiased;transition:background-color .8s var(--spring),color .8s var(--spring)}
+body[data-piste="vapeur"]{
+  --bg:#07090B; --shell:rgba(255,255,255,.035); --core:#0E1214; --ink:#F2F5F4; --ink2:#A2ADA9; --line:rgba(255,255,255,.08);
+  --hi:rgba(255,255,255,.06); --ambient:0 30px 80px -30px rgba(0,0,0,.7);
+  --accent:#6EE7B7; --accent-soft:rgba(110,231,183,.12); --on-accent:#04281B;
+  --t1:rgba(110,231,183,.14); --i1:#A7F3D0; --t2:rgba(125,211,252,.14); --i2:#BAE6FD; --t3:rgba(196,181,253,.15); --i3:#DDD6FE; --t4:rgba(253,186,140,.14); --i4:#FED7AA; --t5:rgba(253,230,138,.13); --i5:#FEF08A;
+  --warn:#FCA5A5; --warn-bg:rgba(248,113,113,.14); --ok:#86EFAC; --ok-bg:rgba(134,239,172,.12);
+  --f-titre:"Bricolage Grotesque","Geist",system-ui,sans-serif; --w-titre:700; --track-titre:-.04em;
+  color-scheme:dark;
+}
+body[data-piste="lin"]{
+  --bg:#F6F3EE; --shell:rgba(60,45,30,.04); --core:#FFFDF9; --ink:#24201B; --ink2:#665E56; --line:rgba(60,45,30,.09);
+  --hi:rgba(255,255,255,.8); --ambient:0 24px 60px -28px rgba(70,50,30,.22),0 2px 6px -2px rgba(70,50,30,.06);
+  --accent:#3E6B57; --accent-soft:#E3ECE6; --on-accent:#FFFFFF;
+  --t1:#E3ECE6; --i1:#2F5444; --t2:#E6EBF2; --i2:#34495E; --t3:#EFE7F0; --i3:#5B3B63; --t4:#F5E6DC; --i4:#7A3F22; --t5:#F4EDD5; --i5:#5E4B12;
+  --warn:#A3261E; --warn-bg:#F8E4E0; --ok:#2F5444; --ok-bg:#E3ECE6;
+  --f-titre:"Instrument Serif",Georgia,"Times New Roman",serif; --w-titre:400; --track-titre:-.02em;
+  color-scheme:light;
+}
+/* FUSION : structure Coton + moments éditoriaux Lin + nuit Vapeur ; indigo = fil conducteur, émeraude = réussite */
+body[data-piste="fusion"]{
+  --bg:#F3F2EF; --shell:rgba(30,28,40,.035); --core:#FFFFFF; --ink:#16161B; --ink2:#595C65; --line:rgba(30,28,40,.075);
+  --hi:rgba(255,255,255,.9); --ambient:0 24px 60px -24px rgba(40,40,80,.18),0 2px 6px -2px rgba(40,40,80,.06);
+  --accent:#4453D6; --accent-soft:#E9EBFD; --on-accent:#FFFFFF;
+  --t1:#DDF5EA; --i1:#0F5132; --t2:#DCEEFF; --i2:#0B4A7A; --t3:#ECE6FF; --i3:#4B2E9E; --t4:#FFE7DB; --i4:#8A3412; --t5:#FFF3C4; --i5:#6B5200;
+  --warn:#B4232C; --warn-bg:#FDE8E8; --ok:#0B6B4A; --ok-bg:#D9F4E8;
+  --f-titre:"Geist",ui-sans-serif,system-ui,sans-serif; --w-titre:600; --track-titre:-.045em;
+  --f-display:"Instrument Serif",Georgia,"Times New Roman",serif; --w-display:400; --track-display:-.025em;
+  color-scheme:light;
+}
+body[data-piste="fusion-nuit"]{
+  --bg:#08090D; --shell:rgba(255,255,255,.035); --core:#0F1117; --ink:#F2F3F7; --ink2:#A4A9B8; --line:rgba(255,255,255,.085);
+  --hi:rgba(255,255,255,.06); --ambient:0 30px 80px -30px rgba(0,0,0,.7);
+  --accent:#A5B4FC; --accent-soft:rgba(165,180,252,.13); --on-accent:#111433;
+  --t1:rgba(110,231,183,.14); --i1:#A7F3D0; --t2:rgba(125,211,252,.14); --i2:#BAE6FD; --t3:rgba(196,181,253,.15); --i3:#DDD6FE; --t4:rgba(253,186,140,.14); --i4:#FED7AA; --t5:rgba(253,230,138,.13); --i5:#FEF08A;
+  --warn:#FCA5A5; --warn-bg:rgba(248,113,113,.14); --ok:#6EE7B7; --ok-bg:rgba(110,231,183,.13);
+  --f-titre:"Geist",ui-sans-serif,system-ui,sans-serif; --w-titre:600; --track-titre:-.045em;
+  --f-display:"Instrument Serif",Georgia,"Times New Roman",serif; --w-display:400; --track-display:-.025em;
+  color-scheme:dark;
+}
+body[data-piste="fusion"] .atmo--halo{opacity:1;background:
+  radial-gradient(44rem 28rem at 88% -8%,rgba(68,83,214,.08),transparent 60%),
+  radial-gradient(36rem 24rem at 0% 40%,rgba(16,185,129,.05),transparent 60%)}
+body[data-piste="fusion"] .atmo--grain{opacity:.035;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body[data-piste="fusion-nuit"] .atmo--halo{opacity:1;background:
+  radial-gradient(40rem 30rem at 12% 8%,rgba(99,102,241,.20),transparent 60%),
+  radial-gradient(36rem 28rem at 92% 30%,rgba(16,185,129,.14),transparent 60%),
+  radial-gradient(30rem 24rem at 60% 100%,rgba(34,211,238,.10),transparent 60%)}
+.modes{display:inline-flex;gap:4px;margin-top:1.5rem;padding:5px;border-radius:999px;background:var(--shell);box-shadow:0 0 0 1px var(--line)}
+.modes:empty{display:none}
+.modes button{all:unset;cursor:pointer;min-height:44px;padding:0 1.1rem;border-radius:999px;display:flex;align-items:center;gap:.5rem;font-size:.9375rem;font-weight:500;color:var(--ink2);transition:background-color .5s var(--spring),color .5s var(--spring)}
+.modes button[aria-pressed="true"]{background:var(--core);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 6px 16px -8px rgba(0,0,0,.25)}
+.modes button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* halos (Vapeur) et grain (Lin) : calques fixes, sans interaction */
+.atmo{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;transition:opacity 1s var(--spring)}
+body[data-piste="vapeur"] .atmo--halo{opacity:1;background:
+  radial-gradient(40rem 30rem at 12% 8%,rgba(16,185,129,.20),transparent 60%),
+  radial-gradient(36rem 28rem at 92% 30%,rgba(34,211,238,.13),transparent 60%),
+  radial-gradient(30rem 24rem at 60% 100%,rgba(139,92,246,.12),transparent 60%)}
+body[data-piste="lin"] .atmo--grain{opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body[data-piste="coton"] .atmo--halo{opacity:1;background:radial-gradient(50rem 30rem at 85% -10%,rgba(68,83,214,.07),transparent 60%)}
+
+*,*::before,*::after{box-sizing:border-box}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:12px}
+.skip{position:fixed;left:-999px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:30;background:var(--ink);color:var(--bg);padding:.75rem 1rem;border-radius:999px}
+.skip:focus{left:16px}
+
+/* îlot de navigation */
+.ilot{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);z-index:20;width:max-content;max-width:calc(100% - 32px);margin:16px auto 0;
+  display:flex;gap:4px;padding:5px;border-radius:999px;background:color-mix(in srgb,var(--core) 72%,transparent);
+  box-shadow:0 0 0 1px var(--line),var(--ambient);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+.ilot button{all:unset;cursor:pointer;min-height:44px;padding:0 1.1rem;border-radius:999px;display:flex;align-items:center;gap:.5rem;
+  font-size:.9375rem;font-weight:500;color:var(--ink2);transition:background-color .5s var(--spring),color .5s var(--spring),transform .4s var(--spring)}
+.ilot button:active{transform:scale(.97)}
+.ilot button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.ilot button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ilot .pastille{width:10px;height:10px;border-radius:50%}
+
+.page{position:relative;z-index:1;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:2rem 5rem}
+.scene{max-width:1200px;margin:0 auto}
+
+/* identité */
+.intro{display:grid;grid-template-columns:1.1fr 1fr;gap:3rem;align-items:end;padding-block:4rem 3.5rem}
+.eyebrow{display:inline-flex;align-items:center;gap:.5rem;padding:.3rem .8rem;border-radius:999px;font-size:.75rem;font-weight:500;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);background:var(--shell);box-shadow:0 0 0 1px var(--line)}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.nom{margin:1.1rem 0 0;font-family:var(--f-display,var(--f-titre));font-weight:var(--w-display,var(--w-titre));letter-spacing:var(--track-display,var(--track-titre));
+  font-size:clamp(3.5rem,10vw,7.5rem);line-height:.92;text-wrap:balance}
+.nom em{font-style:italic;color:var(--accent)}
+.devise{margin:1.1rem 0 0;max-width:34ch;font-size:1.25rem;line-height:1.45;color:var(--ink2)}
+.pourquoi{margin:0;max-width:52ch;font-size:1.0625rem;color:var(--ink)}
+.pourquoi b{font-weight:600}
+.nuancier{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}
+.nuance{display:flex;align-items:center;gap:.6rem;padding:.4rem .9rem .4rem .4rem;border-radius:999px;background:var(--shell);box-shadow:0 0 0 1px var(--line);font-size:.8125rem;color:var(--ink2)}
+.nuance span{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line)}
+.nuance b{font-family:var(--f-chiffre);font-weight:500;color:var(--ink)}
+.typo-note{margin-top:1rem;font-size:.875rem;color:var(--ink2)}
+
+/* mosaïque */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:1.25rem}
+.b-tel{grid-column:span 4;grid-row:span 2}
+.b-atelier{grid-column:span 8}
+.b-kpi{grid-column:span 4}
+.b-cat{grid-column:span 4}
+@media (max-width:1000px){.intro{grid-template-columns:1fr;gap:1.5rem;padding-block:3rem 2rem}.b-tel,.b-atelier,.b-kpi,.b-cat{grid-column:span 6}.b-tel{grid-row:span 1}}
+@media (max-width:767px){.bento{grid-template-columns:1fr;gap:1rem}.b-tel,.b-atelier,.b-kpi,.b-cat{grid-column:1/-1}.ilot button{padding:0 .85rem}}
+
+/* double contour */
+.shell{padding:6px;border-radius:2rem;background:var(--shell);box-shadow:0 0 0 1px var(--line),var(--ambient);min-width:0;
+  transition:transform .7s var(--spring)}
+.core{height:100%;display:flex;flex-direction:column;border-radius:calc(2rem - 6px);background:var(--core);box-shadow:inset 0 1px 0 var(--hi),0 0 0 1px var(--line);padding:1.5rem;min-width:0}
+@media (max-width:767px){.core{padding:1.1rem}}
+.solde{display:flex;align-items:center;justify-content:space-between;gap:.75rem;border-radius:1.25rem;padding:.9rem 1rem;background:var(--accent-soft)}
+.solde p{margin:0;font-size:.875rem;color:var(--ink2)}
+.solde b{display:block;font-family:var(--f-chiffre);font-weight:500;font-size:1.125rem;color:var(--ink)}
+.legende{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.1rem}
+.legende p{margin:0;font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);font-weight:500}
+.legende small{font-size:.8125rem;color:var(--ink2)}
+
+/* icônes fines */
+.ic{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* téléphone */
+.tel{flex:1;border-radius:1.6rem;background:var(--bg);padding:1rem;box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;gap:.85rem}
+.tel__haut{display:flex;align-items:center;justify-content:space-between}
+.tel__haut h3{margin:0;font-family:var(--f-display,var(--f-titre));font-weight:var(--w-display,var(--w-titre));letter-spacing:-.02em;font-size:1.5rem;line-height:1.15}
+body[data-piste^="fusion"] .tel__haut h3{font-size:1.75rem}
+.tel__haut p{margin:.1rem 0 0;font-size:.875rem;color:var(--ink2)}
+.rond{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--core);box-shadow:0 0 0 1px var(--line);color:var(--ink)}
+.carte{border-radius:1.25rem;background:var(--core);padding:1rem;box-shadow:0 0 0 1px var(--line),0 10px 30px -18px rgba(0,0,0,.25)}
+.carte__l{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.num{font-family:var(--f-chiffre);font-size:.9375rem;font-weight:500;white-space:nowrap}
+.qui{margin:.2rem 0 0;font-size:.9375rem;color:var(--ink2)}
+.puce{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .6rem;border-radius:999px;font-size:.8125rem;font-weight:500;white-space:nowrap}
+.puce .ic{width:15px;height:15px}
+.puce--warn{background:var(--warn-bg);color:var(--warn)} .puce--ok{background:var(--ok-bg);color:var(--ok)}
+.frise{list-style:none;margin:.9rem 0 0;padding:0;display:grid;gap:.15rem}
+.frise li{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:.65rem;min-height:36px;font-size:.9375rem;position:relative}
+.frise li+li::before{content:"";position:absolute;left:14.25px;top:-12px;height:16px;width:1.5px;background:var(--line)}
+.frise li.fait+li::before{background:var(--accent)}
+.frise .pt{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--shell);color:var(--ink2);box-shadow:0 0 0 1px var(--line)}
+.frise .pt .ic{width:15px;height:15px}
+.frise li.fait .pt{background:var(--accent-soft);color:var(--accent);box-shadow:none}
+.frise li.encours .pt{background:var(--accent);color:var(--on-accent);box-shadow:0 0 0 5px var(--accent-soft)}
+.frise li.encours .lib{font-weight:600}
+.frise time{font-family:var(--f-chiffre);font-size:.8125rem;color:var(--ink2)}
+.onglets{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:5px;border-radius:999px;background:var(--core);box-shadow:0 0 0 1px var(--line),0 12px 30px -16px rgba(0,0,0,.3)}
+.onglets a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:48px;border-radius:999px;font-size:.75rem;color:var(--ink2);text-decoration:none;transition:background-color .5s var(--spring)}
+.onglets a[aria-current]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+
+/* bouton pilule avec icône intégrée */
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:space-between;gap:.9rem;min-height:52px;
+  padding:6px 6px 6px 1.35rem;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:1rem;
+  box-shadow:0 10px 24px -12px var(--accent);transition:transform .5s var(--spring),box-shadow .5s var(--spring)}
+.btn .bulle{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--on-accent) 16%,transparent);transition:transform .6s var(--spring)}
+.btn:hover .bulle{transform:translate(3px,-1px) scale(1.06)}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.btn--large{width:100%}
+.btn--fantome{background:transparent;color:var(--ink);box-shadow:0 0 0 1px var(--line);padding:6px 1.2rem;justify-content:center;gap:.6rem}
+.btn--fantome:hover{background:var(--shell)}
+
+/* atelier */
+.etapes{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin-bottom:1.1rem}
+.etape{border-radius:1rem;padding:.7rem .75rem;display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.etape .tete{display:flex;align-items:center;gap:.4rem;font-size:.875rem;font-weight:600}
+.etape .n{font-family:var(--f-chiffre);font-size:1.5rem;line-height:1.1}
+.e1{background:var(--t1);color:var(--i1)} .e2{background:var(--t2);color:var(--i2)} .e3{background:var(--t3);color:var(--i3)} .e4{background:var(--t4);color:var(--i4)} .e5{background:var(--t5);color:var(--i5)}
+.etape[aria-current]{box-shadow:0 0 0 2px currentColor}
+.focus-cmd{display:grid;grid-template-columns:1fr auto;gap:1.25rem;align-items:center;border-radius:1.25rem;padding:1.1rem 1.1rem 1.1rem 1.25rem;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.articles{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}
+.articles span{font-size:.875rem;padding:.25rem .7rem;border-radius:999px;background:var(--core);box-shadow:0 0 0 1px var(--line)}
+.actions{display:flex;flex-direction:column;gap:.5rem;align-items:stretch}
+@media (max-width:767px){
+  .etapes{display:flex;gap:.5rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px .4rem;margin-inline:-2px}
+  .etape{flex:0 0 7.5rem;scroll-snap-align:start}
+  .focus-cmd{grid-template-columns:1fr}}
+
+/* indicateurs */
+.kpis{display:grid;gap:.75rem}
+.kpi{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;padding:.9rem 1rem;border-radius:1.1rem;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.kpi p{margin:0;font-size:.875rem;color:var(--ink2)}
+.kpi strong{display:block;font-family:var(--f-titre);font-weight:var(--w-titre);letter-spacing:-.03em;font-size:2.25rem;line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums}
+.kpi strong small{font-family:var(--f-corps);font-size:.9375rem;font-weight:500;letter-spacing:0;color:var(--ink2);margin-left:.25rem}
+.spark{width:96px;height:36px;flex-shrink:0}
+
+/* catalogue */
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.tuile{border-radius:1.1rem;padding:.8rem;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;gap:.5rem}
+.tuile .t{display:flex;align-items:center;gap:.45rem;font-size:.9375rem;font-weight:500}
+.tuile .prix{font-family:var(--f-chiffre);font-size:.8125rem;color:var(--ink2)}
+.pas{display:flex;align-items:center;justify-content:space-between;gap:.25rem}
+.pas button{all:unset;cursor:pointer;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--core);box-shadow:0 0 0 1px var(--line);color:var(--ink);transition:transform .4s var(--spring)}
+.pas button:active{transform:scale(.92)}
+.pas button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pas output{font-family:var(--f-chiffre);font-size:1.0625rem;min-width:2ch;text-align:center}
+.total{margin-top:.85rem;display:flex;justify-content:space-between;gap:1rem;padding:.9rem 1rem;border-radius:1.1rem;background:var(--accent-soft)}
+.total p{margin:0;font-size:.8125rem;color:var(--ink2)}
+.total b{display:block;font-family:var(--f-chiffre);font-weight:500;font-size:1.125rem;color:var(--ink)}
+.total .marge b{color:var(--accent)}
+body[data-piste="vapeur"] .total .marge b,body[data-piste="vapeur"] .total b{color:var(--ink)}
+
+.note{max-width:1200px;margin:2.5rem auto 0;font-size:.875rem;color:var(--ink2)}
+
+/* entrée en scène (transform seul, état de repos lisible) */
+@media (prefers-reduced-motion:no-preference){
+  .scene:not([hidden]) .intro>*,.scene:not([hidden]) .shell{animation:monte .9s var(--spring) both}
+  .scene:not([hidden]) .b-atelier{animation-delay:.06s}
+  .scene:not([hidden]) .b-kpi{animation-delay:.12s}
+  .scene:not([hidden]) .b-cat{animation-delay:.18s}
+  .shell:hover{transform:translateY(-3px)}
+  @keyframes monte{from{transform:translateY(18px)}to{transform:none}}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+
+</head>
+<body>
+<a class="skip" href="#scenes">Aller au contenu</a>
+<div class="atmo atmo--halo" aria-hidden="true"></div>
+<div class="atmo atmo--grain" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-etiq" viewBox="0 0 24 24"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.2 6.2a1.5 1.5 0 0 1-2.1 0L3.5 12.2z"/><circle cx="8" cy="8" r="1.2"/></symbol>
+  <symbol id="i-goutte" viewBox="0 0 24 24"><path d="M12 3.2c3.6 4.3 6 7.5 6 10.6a6 6 0 0 1-12 0c0-3.1 2.4-6.3 6-10.6z"/></symbol>
+  <symbol id="i-tri" viewBox="0 0 24 24"><path d="M12 3.5l8.5 4.6L12 12.7 3.5 8.1 12 3.5zM3.5 12.3l8.5 4.6 8.5-4.6M3.5 16.4l8.5 4.6 8.5-4.6"/></symbol>
+  <symbol id="i-fer" viewBox="0 0 24 24"><path d="M3 17.5h17.5c0-5-3.4-8.8-8.8-8.8H8.2M3 17.5l1.6-4.2h7.6M7 20.5h10"/></symbol>
+  <symbol id="i-boite" viewBox="0 0 24 24"><path d="M3.5 7.5L12 3.5l8.5 4v9L12 20.5l-8.5-4v-9zM3.5 7.5l8.5 4 8.5-4M12 11.5v9"/></symbol>
+  <symbol id="i-sac" viewBox="0 0 24 24"><path d="M5.5 8h13l-.9 12.5H6.4L5.5 8zM9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-alerte" viewBox="0 0 24 24"><path d="M12 4l9 15.5H3L12 4zM12 10v4.5M12 17.2v.01"/></symbol>
+  <symbol id="i-cloche" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15L6 16.5zM10 20.5h4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-moins" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-fleche" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></symbol>
+  <symbol id="i-pers" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1-4.2 4.2-6.2 7.5-6.2s6.5 2 7.5 6.2"/></symbol>
+  <symbol id="i-chemise" viewBox="0 0 24 24"><path d="M8.5 3.5L12 6l3.5-2.5L20.5 6l-2 4-2-1v11.5h-9V9l-2 1-2-4 5-2.5z"/></symbol>
+  <symbol id="i-pantalon" viewBox="0 0 24 24"><path d="M7 3.5h10l1.5 17h-4L12 9.5l-2.5 11h-4L7 3.5z"/></symbol>
+  <symbol id="i-robe" viewBox="0 0 24 24"><path d="M9 3.5h6l-1 4 5 13H5l5-13-1-4z"/></symbol>
+  <symbol id="i-drap" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M3.5 10.5h17"/></symbol>
+  <symbol id="i-incident" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.3v.01"/></symbol>
+  <symbol id="i-portefeuille" viewBox="0 0 24 24"><path d="M4 7.5h14.5a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2H16"/><circle cx="16.5" cy="14" r="1.1"/></symbol>
+</svg>
+
+<nav class="ilot" aria-label="Choisir une piste">
+  <button type="button" data-cible="fusion" aria-pressed="true"><span class="pastille" style="background:conic-gradient(#4453D6 0 33%,#6EE7B7 0 66%,#3E6B57 0)"></span>Fusion</button>
+  <button type="button" data-cible="coton" aria-pressed="false"><span class="pastille" style="background:#4453D6"></span>Coton</button>
+  <button type="button" data-cible="vapeur" aria-pressed="false"><span class="pastille" style="background:#6EE7B7;box-shadow:0 0 0 1px rgba(0,0,0,.25)"></span>Vapeur</button>
+  <button type="button" data-cible="lin" aria-pressed="false"><span class="pastille" style="background:#3E6B57"></span>Lin</button>
+</nav>
+
+<div class="page">
+  <main id="scenes" tabindex="-1"></main>
+  <p class="note">Maquette de présentation : clients, montants et commandes sont des exemples. Les étapes portent toujours une icône et un libellé, jamais la couleur seule. Les boutons « − / + » du catalogue fonctionnent.</p>
+</div>
+
+<template id="tpl-scene">
+  <section class="scene" hidden>
+    <div class="intro">
+      <div>
+        <span class="eyebrow"><i></i><span class="e-txt"></span></span>
+        <h1 class="nom"></h1>
+        <p class="devise"></p>
+        <div class="modes" role="group" aria-label="Mode d'affichage"></div>
+      </div>
+      <div>
+        <p class="pourquoi"></p>
+        <div class="nuancier"></div>
+        <p class="typo-note"></p>
+      </div>
+    </div>
+
+    <div class="bento">
+      <!-- 1. Partenaire -->
+      <div class="shell b-tel"><div class="core">
+        <div class="legende"><p>Partenaire · téléphone</p></div>
+        <div class="tel">
+          <div class="tel__haut">
+            <div><h3>Bonjour Rodrigue</h3><p>3 commandes en cours</p></div>
+            <span class="rond" aria-label="Notifications"><svg class="ic"><use href="#i-cloche"/></svg></span>
+          </div>
+          <article class="carte">
+            <div class="carte__l"><span class="num">CMD-0142</span><span class="puce puce--warn"><svg class="ic" aria-hidden="true"><use href="#i-alerte"/></svg>En retard · 1 j</span></div>
+            <p class="qui">Mme Adjovi K. · Cadjèhoun · 7 articles</p>
+            <ol class="frise" aria-label="Avancement : étape 4 sur 5, repassage en cours">
+              <li class="fait"><span class="pt"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><span class="lib">Reçue et vérifiée</span><time>lun. 08:40</time></li>
+              <li class="fait"><span class="pt"><svg class="ic" aria-hidden="true"><use href="#i-goutte"/></svg></span><span class="lib">Étiquetage, lavage, tri</span><time>mar. 08:30</time></li>
+              <li class="encours"><span class="pt"><svg class="ic" aria-hidden="true"><use href="#i-fer"/></svg></span><span class="lib">Repassage en cours</span><time>mar. 09:15</time></li>
+              <li><span class="pt"><svg class="ic" aria-hidden="true"><use href="#i-boite"/></svg></span><span class="lib">Rangement</span><time>—</time></li>
+            </ol>
+          </article>
+          <article class="carte">
+            <div class="carte__l"><span class="num">CMD-0138</span><span class="puce puce--ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Prête</span></div>
+            <p class="qui">M. Houénou S. · Akpakpa · 4 articles</p>
+            <div style="margin-top:.85rem"><button class="btn btn--large" type="button">Je la récupère<span class="bulle"><svg class="ic" aria-hidden="true"><use href="#i-fleche"/></svg></span></button></div>
+          </article>
+          <div class="solde"><div><p>Mon solde dû au pressing</p><b>38 500 F</b></div><span class="puce puce--ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Sous le seuil</span></div>
+          <nav class="onglets" aria-label="Navigation partenaire (exemple)">
+            <a href="#" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-sac"/></svg>Commandes</a>
+            <a href="#"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Nouvelle</a>
+            <a href="#"><svg class="ic" aria-hidden="true"><use href="#i-pers"/></svg>Clients</a>
+            <a href="#"><svg class="ic" aria-hidden="true"><use href="#i-portefeuille"/></svg>Solde</a>
+          </nav>
+        </div>
+      </div></div>
+
+      <!-- 2. Atelier -->
+      <div class="shell b-atelier"><div class="core">
+        <div class="legende"><p>Atelier · tablette</p><small>mar. 9 déc. · 23 commandes au pressing</small></div>
+        <div class="etapes" role="list" aria-label="Commandes par étape">
+          <div class="etape e1" role="listitem"><span class="tete"><svg class="ic" aria-hidden="true"><use href="#i-etiq"/></svg><span>Étiquetage</span></span><span class="n">4</span></div>
+          <div class="etape e2" role="listitem" aria-current="step"><span class="tete"><svg class="ic" aria-hidden="true"><use href="#i-goutte"/></svg><span>Lavage</span></span><span class="n">6</span></div>
+          <div class="etape e3" role="listitem"><span class="tete"><svg class="ic" aria-hidden="true"><use href="#i-tri"/></svg><span>Tri</span></span><span class="n">3</span></div>
+          <div class="etape e4" role="listitem"><span class="tete"><svg class="ic" aria-hidden="true"><use href="#i-fer"/></svg><span>Repassage</span></span><span class="n">7</span></div>
+          <div class="etape e5" role="listitem"><span class="tete"><svg class="ic" aria-hidden="true"><use href="#i-boite"/></svg><span>Rangement</span></span><span class="n">3</span></div>
+        </div>
+        <div class="focus-cmd">
+          <div>
+            <div class="carte__l" style="justify-content:flex-start;gap:.75rem"><span class="num">CMD-0139</span><span class="qui" style="margin:0">Partenaire : Rodrigue A. · promise jeu. 11 déc.</span></div>
+            <div class="articles"><span>3 chemises</span><span>2 pantalons</span><span>1 boubou bazin</span><span>1 drap</span></div>
+          </div>
+          <div class="actions">
+            <button class="btn" type="button">Valider le lavage<span class="bulle"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span></button>
+            <button class="btn btn--fantome" type="button"><svg class="ic" aria-hidden="true"><use href="#i-incident"/></svg>Signaler un problème</button>
+          </div>
+        </div>
+      </div></div>
+
+      <!-- 3. Gestionnaire -->
+      <div class="shell b-kpi"><div class="core">
+        <div class="legende"><p>Gestionnaire · aujourd'hui</p></div>
+        <div class="kpis">
+          <div class="kpi"><div><p>Commandes en cours</p><strong>48</strong></div>
+            <svg class="spark" viewBox="0 0 96 36" aria-hidden="true"><path d="M2 28 L16 24 L30 26 L44 18 L58 20 L72 12 L86 14 L94 8" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="94" cy="8" r="2.6" fill="var(--accent)"/></svg></div>
+          <div class="kpi"><div><p>En retard sur la date promise</p><strong>3</strong></div><span class="puce puce--warn"><svg class="ic" aria-hidden="true"><use href="#i-alerte"/></svg>À traiter</span></div>
+          <div class="kpi"><div><p>Dû par les partenaires</p><strong>412 500<small>FCFA</small></strong></div></div>
+        </div>
+      </div></div>
+
+      <!-- 4. Nouvelle commande -->
+      <div class="shell b-cat"><div class="core">
+        <div class="legende"><p>Nouvelle commande · articles</p></div>
+        <div class="tuiles">
+          <div class="tuile" data-client="500" data-pressing="350"><span class="t"><svg class="ic" aria-hidden="true"><use href="#i-chemise"/></svg>Chemise</span><span class="prix">500 F</span>
+            <div class="pas"><button type="button" data-d="-1" aria-label="Retirer une chemise"><svg class="ic"><use href="#i-moins"/></svg></button><output aria-live="polite">3</output><button type="button" data-d="1" aria-label="Ajouter une chemise"><svg class="ic"><use href="#i-plus"/></svg></button></div></div>
+          <div class="tuile" data-client="700" data-pressing="500"><span class="t"><svg class="ic" aria-hidden="true"><use href="#i-pantalon"/></svg>Pantalon</span><span class="prix">700 F</span>
+            <div class="pas"><button type="button" data-d="-1" aria-label="Retirer un pantalon"><svg class="ic"><use href="#i-moins"/></svg></button><output aria-live="polite">2</output><button type="button" data-d="1" aria-label="Ajouter un pantalon"><svg class="ic"><use href="#i-plus"/></svg></button></div></div>
+          <div class="tuile" data-client="2500" data-pressing="1800"><span class="t"><svg class="ic" aria-hidden="true"><use href="#i-robe"/></svg>Boubou bazin</span><span class="prix">2 500 F</span>
+            <div class="pas"><button type="button" data-d="-1" aria-label="Retirer un boubou"><svg class="ic"><use href="#i-moins"/></svg></button><output aria-live="polite">1</output><button type="button" data-d="1" aria-label="Ajouter un boubou"><svg class="ic"><use href="#i-plus"/></svg></button></div></div>
+          <div class="tuile" data-client="1000" data-pressing="700"><span class="t"><svg class="ic" aria-hidden="true"><use href="#i-drap"/></svg>Drap</span><span class="prix">1 000 F</span>
+            <div class="pas"><button type="button" data-d="-1" aria-label="Retirer un drap"><svg class="ic"><use href="#i-moins"/></svg></button><output aria-live="polite">1</output><button type="button" data-d="1" aria-label="Ajouter un drap"><svg class="ic"><use href="#i-plus"/></svg></button></div></div>
+        </div>
+        <div class="total" aria-live="polite">
+          <div><p>Total client</p><b class="tot-client">—</b></div>
+          <div><p>Dû au pressing</p><b class="tot-pressing">—</b></div>
+          <div class="marge"><p>Votre marge</p><b class="tot-marge">—</b></div>
+        </div>
+      </div></div>
+    </div>
+  </section>
+</template>
+
+<script>
+document.documentElement.lang="fr";
+const PISTES={
+  fusion:{eyebrow:"Piste G · le brassage des trois",nom:"<em>Fusion</em>",devise:"La clarté de Coton, l'élégance de Lin, la nuit de Vapeur.",
+    pourquoi:"<b>Une base, deux emprunts.</b> Toute l'interface de travail suit Coton : cartes en relief, pastels par étape, Geist. Lin apporte les grands titres en italique et un grain de papier à peine visible, réservés aux moments d'accueil. Vapeur devient le <b>mode nuit</b>. L'indigo reste la couleur d'action de jour comme de nuit, l'émeraude signale ce qui est prêt ou validé.",
+    typo:"Instrument Serif pour les titres d'accueil, Geist pour l'interface, Geist Mono pour les numéros, heures et montants.",
+    nuances:[["Fond","#F3F2EF"],["Indigo","#4453D6"],["Émeraude","#0B6B4A"],["Nuit","#08090D"],["Pervenche nuit","#A5B4FC"]],
+    modes:[["fusion","Jour"],["fusion-nuit","Nuit"]]},
+  coton:{eyebrow:"Piste D · clair et aérien",nom:"Coton",devise:"Léger comme un linge propre. Chaque commande flotte, rien ne pèse.",
+    pourquoi:"<b>Soft structuralism.</b> Fond argenté, cartes blanches en relief avec des ombres très diffuses, indigo « bleu lessive » pour les actions. Chaque étape a sa teinte pastel, toujours avec son icône et son nom. La plus lisible au soleil et sur un téléphone d'entrée de gamme.",
+    typo:"Geist pour l'interface, Geist Mono pour les numéros de commande, les heures et les montants.",
+    nuances:[["Fond","#F1F2F5"],["Indigo","#4453D6"],["Encre","#15171C"],["Lavage","#DCEEFF"],["Repassage","#FFE7DB"]]},
+  vapeur:{eyebrow:"Piste E · sombre et lumineux",nom:"Vapeur",devise:"Le circuit en temps réel, comme une buée lumineuse sur la nuit.",
+    pourquoi:"<b>Verre éthéré.</b> Noir profond, halos émeraude et cyan en arrière-plan, cartes de verre aux contours d'un cheveu, menthe pour l'action. La version aboutie de votre inspiration sombre : parfaite comme <b>thème sombre</b> pour l'atelier le soir.",
+    typo:"Bricolage Grotesque pour les titres, Geist pour le texte, Geist Mono pour les chiffres.",
+    nuances:[["Fond","#07090B"],["Menthe","#6EE7B7"],["Texte","#F2F5F4"],["Cyan halo","#22D3EE"],["Lilas","#C4B5FD"]]},
+  lin:{eyebrow:"Piste F · éditorial et chaleureux",nom:"<em>Lin</em>",devise:"Le soin du détail, du dépôt à la remise.",
+    pourquoi:"<b>Luxe éditorial doux.</b> Papier chaud au léger grain, vert sauge, grands titres à empattements en italique. L'outil a l'allure d'un carnet de maison de couture : il valorise le savoir-faire du pressing auprès des partenaires.",
+    typo:"Instrument Serif pour les titres, Geist pour le texte, Geist Mono pour les chiffres.",
+    nuances:[["Papier","#F6F3EE"],["Sauge","#3E6B57"],["Encre","#24201B"],["Lin rosé","#F5E6DC"],["Paille","#F4EDD5"]]}
+};
+const fmt=n=>n.toLocaleString("fr-FR").replace(/ | /g," ")+" F";
+const main=document.getElementById("scenes"),tpl=document.getElementById("tpl-scene");
+for(const [id,p] of Object.entries(PISTES)){
+  const n=tpl.content.cloneNode(true),s=n.querySelector(".scene");
+  s.id="scene-"+id; s.dataset.piste=id; s.setAttribute("aria-label","Piste "+id);
+  s.querySelector(".e-txt").textContent=p.eyebrow;
+  s.querySelector(".nom").innerHTML=p.nom;
+  s.querySelector(".devise").textContent=p.devise;
+  s.querySelector(".pourquoi").innerHTML=p.pourquoi;
+  s.querySelector(".typo-note").textContent=p.typo;
+  if(p.modes) s.querySelector(".modes").innerHTML=p.modes.map(([m,l])=>`<button type="button" data-mode="${m}" aria-pressed="false">${l}</button>`).join("");
+  s.querySelector(".nuancier").innerHTML=p.nuances.map(([l,h])=>`<span class="nuance"><span style="background:${h}"></span>${l} <b>${h}</b></span>`).join("");
+  main.appendChild(n);
+}
+function calc(scene){
+  let c=0,pr=0;
+  scene.querySelectorAll(".tuile").forEach(t=>{const q=+t.querySelector("output").textContent;c+=q*t.dataset.client;pr+=q*t.dataset.pressing;});
+  scene.querySelector(".tot-client").textContent=fmt(c);
+  scene.querySelector(".tot-pressing").textContent=fmt(pr);
+  scene.querySelector(".tot-marge").textContent=fmt(c-pr);
+}
+main.addEventListener("click",e=>{
+  const b=e.target.closest(".pas button"); if(!b) return;
+  const o=b.parentElement.querySelector("output"); o.textContent=Math.max(0,+o.textContent+ +b.dataset.d);
+  calc(b.closest(".scene"));
+});
+main.querySelectorAll(".scene").forEach(calc);
+
+const boutons=[...document.querySelectorAll(".ilot button")];
+function montrer(h){
+  let mode=h, id=(h==="fusion-nuit")?"fusion":h;
+  if(!PISTES[id]){ id="fusion"; mode="fusion"; }
+  document.body.dataset.piste=mode;
+  main.querySelectorAll(".scene").forEach(s=>s.hidden=s.dataset.piste!==id);
+  boutons.forEach(b=>b.setAttribute("aria-pressed",b.dataset.cible===id));
+  main.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
+}
+main.addEventListener("click",e=>{ const b=e.target.closest(".modes button"); if(b) location.hash=b.dataset.mode; });
+boutons.forEach(b=>b.addEventListener("click",()=>{ if(location.hash!=="#"+b.dataset.cible) location.hash=b.dataset.cible; else montrer(b.dataset.cible); }));
+window.addEventListener("hashchange",()=>montrer(location.hash.slice(1)));
+montrer(location.hash.slice(1));
+</script>
+
+</body>
+</html>
