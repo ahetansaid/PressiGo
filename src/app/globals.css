@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+/*
+ * Jetons de la direction Fusion (prototype maquettes/02-prototype-fusion.html).
+ * Jour par défaut ; nuit via <html data-theme="nuit"> ou la préférence du système.
+ * Les couleurs de texte respectent WCAG 2.2 AA (≥ 4,5:1) sur leur fond.
+ */
+@custom-variant nuit (&:where([data-theme="nuit"], [data-theme="nuit"] *));
+
+:root {
+  --fond: #f3f2ef;
+  --coque: rgb(30 28 40 / 0.035);
+  --surface: #ffffff;
+  --creux: #f6f5f2;
+  --encre: #16161b;
+  --encre-2: #595c65;
+  --trait: rgb(30 28 40 / 0.08);
+  --reflet: rgb(255 255 255 / 0.9);
+  --accent: #4453d6;
+  --accent-doux: #e9ebfd;
+  --sur-accent: #ffffff;
+  --ok: #0b6b4a;
+  --ok-fond: #d9f4e8;
+  --alerte: #b4232c;
+  --alerte-fond: #fde8e8;
+  --attente: #6b5200;
+  --attente-fond: #fff3c4;
+  /* une teinte par étape, toujours accompagnée d'une icône et d'un libellé */
+  --etiq: #0f5132;
+  --etiq-fond: #ddf5ea;
+  --lavage: #0b4a7a;
+  --lavage-fond: #dceeff;
+  --tri: #4b2e9e;
+  --tri-fond: #ece6ff;
+  --repassage: #8a3412;
+  --repassage-fond: #ffe7db;
+  --rangement: #6b5200;
+  --rangement-fond: #fff3c4;
+  --ombre: 0 24px 60px -24px rgb(40 40 80 / 0.18), 0 2px 6px -2px rgb(40 40 80 / 0.06);
+  color-scheme: light;
+}
+
+[data-theme="nuit"] {
+  --fond: #08090d;
+  --coque: rgb(255 255 255 / 0.035);
+  --surface: #0f1117;
+  --creux: #0b0d12;
+  --encre: #f2f3f7;
+  --encre-2: #a4a9b8;
+  --trait: rgb(255 255 255 / 0.085);
+  --reflet: rgb(255 255 255 / 0.06);
+  --accent: #a5b4fc;
+  --accent-doux: rgb(165 180 252 / 0.13);
+  --sur-accent: #111433;
+  --ok: #6ee7b7;
+  --ok-fond: rgb(110 231 183 / 0.13);
+  --alerte: #fca5a5;
+  --alerte-fond: rgb(248 113 113 / 0.14);
+  --attente: #fde68a;
+  --attente-fond: rgb(253 230 138 / 0.12);
+  --etiq: #a7f3d0;
+  --etiq-fond: rgb(110 231 183 / 0.14);
+  --lavage: #bae6fd;
+  --lavage-fond: rgb(125 211 252 / 0.14);
+  --tri: #ddd6fe;
+  --tri-fond: rgb(196 181 253 / 0.15);
+  --repassage: #fed7aa;
+  --repassage-fond: rgb(253 186 140 / 0.14);
+  --rangement: #fef08a;
+  --rangement-fond: rgb(253 230 138 / 0.13);
+  --ombre: 0 30px 80px -30px rgb(0 0 0 / 0.75);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-fond: var(--fond);
+  --color-coque: var(--coque);
+  --color-surface: var(--surface);
+  --color-creux: var(--creux);
+  --color-encre: var(--encre);
+  --color-encre-2: var(--encre-2);
+  --color-trait: var(--trait);
+  --color-accent: var(--accent);
+  --color-accent-doux: var(--accent-doux);
+  --color-sur-accent: var(--sur-accent);
+  --color-ok: var(--ok);
+  --color-ok-fond: var(--ok-fond);
+  --color-alerte: var(--alerte);
+  --color-alerte-fond: var(--alerte-fond);
+  --color-attente: var(--attente);
+  --color-attente-fond: var(--attente-fond);
+  --color-etiq: var(--etiq);
+  --color-etiq-fond: var(--etiq-fond);
+  --color-lavage: var(--lavage);
+  --color-lavage-fond: var(--lavage-fond);
+  --color-tri: var(--tri);
+  --color-tri-fond: var(--tri-fond);
+  --color-repassage: var(--repassage);
+  --color-repassage-fond: var(--repassage-fond);
+  --color-rangement: var(--rangement);
+  --color-rangement-fond: var(--rangement-fond);
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Consolas, monospace;
+  --font-display: var(--font-instrument), Georgia, "Times New Roman", serif;
+
+  --shadow-fusion: var(--ombre);
+  --radius-coque: 2rem;
+  --ease-ressort: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+html {
+  font-size: 100%;
+}
+body {
+  background: var(--fond);
+  color: var(--encre);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* focus visible ≥ 2 px, contraste ≥ 3:1 sur les deux thèmes */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* lien d'évitement « Aller au contenu » */
+.lien-evitement {
+  position: fixed;
+  left: -999px;
+  top: 0.5rem;
+  z-index: 50;
+  padding: 0.75rem 1rem;
+  border-radius: 999px;
+  background: var(--encre);
+  color: var(--fond);
+}
+.lien-evitement:focus {
+  left: 1rem;
+}
+
+/* boîte à double contour : coque + cœur aux rayons concentriques */
+.coque {
+  padding: 6px;
+  border-radius: var(--radius-coque);
+  background: var(--coque);
+  box-shadow: 0 0 0 1px var(--trait), var(--ombre);
+}
+.coeur {
+  border-radius: calc(var(--radius-coque) - 6px);
+  background: var(--surface);
+  box-shadow: inset 0 1px 0 var(--reflet), 0 0 0 1px var(--trait);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,23 @@
+# Base PostgreSQL de développement.
+# Port publié sur 127.0.0.1 uniquement : Docker contourne le pare-feu, ne jamais publier sur 0.0.0.0.
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: pressing-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pressing
+      POSTGRES_USER: pressing
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définissez POSTGRES_PASSWORD dans .env}
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - pressing-pg:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pressing -d pressing"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pressing-pg:
