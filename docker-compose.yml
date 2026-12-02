@@ -3,21 +3,21 @@
 services:
   db:
     image: postgres:18-alpine
-    container_name: pressing-db
+    container_name: pressigo-db
     restart: unless-stopped
     environment:
-      POSTGRES_DB: pressing
-      POSTGRES_USER: pressing
+      POSTGRES_DB: pressigo
+      POSTGRES_USER: pressigo
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définissez POSTGRES_PASSWORD dans .env}
     ports:
       - "127.0.0.1:5434:5432"
     volumes:
-      - pressing-pg:/var/lib/postgresql
+      - pressigo-pg:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U pressing -d pressing"]
+      test: ["CMD-SHELL", "pg_isready -U pressigo -d pressigo"]
       interval: 5s
       timeout: 3s
       retries: 10
 
 volumes:
-  pressing-pg:
+  pressigo-pg:

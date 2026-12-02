@@ -1,10 +1,11 @@
 /**
- * Schéma PostgreSQL de Pressing-App (ADR-001 §3).
+ * Schéma PostgreSQL de PressiGo (ADR-001 §3).
  * Colonnes en camelCase côté TypeScript, snake_case en base (option `casing` de Drizzle).
  * Montants : entiers en francs CFA.
  */
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   bigserial,
   boolean,
   check,
@@ -49,6 +50,18 @@ export const pressings = pgTable("pressings", {
   creeLe: cree(),
 });
 
+const modifie = () =>
+  timestamp({ withTimezone: true })
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull();
+
+/**
+ * Personnes. Sert aussi de table « user » à Better Auth (cf. src/lib/auth.ts, mapping des champs) :
+ * une personne n'existe qu'une fois, avec son pressing et son rôle.
+ * Le téléphone est l'identifiant de connexion : unique sur toute la plateforme en V1.
+ * L'e-mail est exigé par Better Auth ; sans e-mail réel, on stocke une adresse technique non routable.
+ */
 export const utilisateurs = pgTable(
   "utilisateurs",
   {
@@ -56,15 +69,85 @@ export const utilisateurs = pgTable(
     pressingId: uuid().notNull().references(() => pressings.id, { onDelete: "restrict" }),
     nom: text().notNull(),
     telephone: text().notNull(),
-    email: text(),
+    telephoneVerifie: boolean().notNull().default(false),
+    email: text().notNull(),
+    emailVerifie: boolean().notNull().default(false),
+    image: text(),
     role: roleEnum().notNull(),
     /** zone de prospection, pour les partenaires */
     zone: text(),
     actif: boolean().notNull().default(true),
     creeLe: cree(),
+    modifieLe: modifie(),
   },
-  (t) => [uniqueIndex("utilisateurs_tel_par_pressing").on(t.pressingId, t.telephone), index("utilisateurs_role").on(t.pressingId, t.role)],
+  (t) => [
+    uniqueIndex("utilisateurs_telephone").on(t.telephone),
+    uniqueIndex("utilisateurs_email").on(t.email),
+    index("utilisateurs_role").on(t.pressingId, t.role),
+  ],
 );
+
+/* ---------- tables techniques de Better Auth (noms français, colonnes attendues par la bibliothèque) ---------- */
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: uuid().primaryKey(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    token: text().notNull().unique(),
+    createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+    updatedAt: modifie(),
+    ipAddress: text(),
+    userAgent: text(),
+    userId: uuid()
+      .notNull()
+      .references(() => utilisateurs.id, { onDelete: "cascade" }),
+  },
+  (t) => [index("sessions_utilisateur").on(t.userId)],
+);
+
+/** Identifiants de connexion : le mot de passe haché vit ici (providerId = "credential"). */
+export const comptesAuth = pgTable(
+  "comptes_auth",
+  {
+    id: uuid().primaryKey(),
+    accountId: text().notNull(),
+    providerId: text().notNull(),
+    userId: uuid()
+      .notNull()
+      .references(() => utilisateurs.id, { onDelete: "cascade" }),
+    accessToken: text(),
+    refreshToken: text(),
+    idToken: text(),
+    accessTokenExpiresAt: timestamp({ withTimezone: true }),
+    refreshTokenExpiresAt: timestamp({ withTimezone: true }),
+    scope: text(),
+    password: text(),
+    createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+    updatedAt: modifie(),
+  },
+  (t) => [index("comptes_auth_utilisateur").on(t.userId)],
+);
+
+export const verifications = pgTable(
+  "verifications",
+  {
+    id: uuid().primaryKey(),
+    identifier: text().notNull(),
+    value: text().notNull(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+    updatedAt: modifie(),
+  },
+  (t) => [index("verifications_identifiant").on(t.identifier)],
+);
+
+/** Limitation des tentatives (connexion notamment), stockée en base pour survivre aux redémarrages. */
+export const limitesDebit = pgTable("limites_debit", {
+  id: uuid().primaryKey(),
+  key: text().notNull().unique(),
+  count: integer().notNull(),
+  lastRequest: bigint({ mode: "number" }).notNull(),
+});
 
 export const clients = pgTable(
   "clients",

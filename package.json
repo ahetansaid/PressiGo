@@ -11,9 +11,11 @@
     "test": "vitest run",
     "db:up": "docker compose up -d --wait",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
+    "better-auth": "^1.7.29",
     "dotenv": "^18.0.10",
     "drizzle-orm": "^0.45.4",
     "motion": "^14.14.0",

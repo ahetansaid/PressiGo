@@ -1,24 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { FormulaireConnexion } from "@/components/connexion/formulaire-connexion";
 import { Logo } from "@/components/logo";
 
 export const metadata: Metadata = { title: "Connexion" };
 
-/** Provisoire : le vrai formulaire arrive avec l'authentification (étape 2 de l'ADR-001). */
 export default function Connexion() {
   return (
-    <main id="contenu" tabIndex={-1} className="grid flex-1 place-items-center px-4 py-24">
-      <div className="coque w-full max-w-md">
-        <div className="coeur p-8">
+    <main id="contenu" tabIndex={-1} className="grid flex-1 place-items-center px-4 py-16">
+      <div className="w-full max-w-md">
+        <Link href="/" aria-label="PressiGo, retour à l'accueil" className="inline-block">
           <Logo />
-          <h1 className="mt-8 font-display text-4xl leading-tight">Bientôt disponible</h1>
-          <p className="mt-3 text-encre-2">
-            L&apos;espace de connexion arrive à la prochaine étape du projet. Les comptes partenaire, atelier, gestionnaire et administrateur y seront
-            ouverts.
-          </p>
-          <Link href="/" className="mt-8 inline-flex min-h-11 items-center rounded-full px-5 font-semibold ring-1 ring-trait hover:bg-coque">
-            Retour à l&apos;accueil
-          </Link>
+        </Link>
+        <div className="coque mt-8">
+          <div className="coeur p-7 sm:p-9">
+            <h1 className="font-display text-[2.75rem] leading-none tracking-[-0.02em]">Bon retour</h1>
+            <p className="mt-3 text-encre-2">Connectez-vous avec le numéro de téléphone enregistré par votre pressing.</p>
+            {/* le formulaire lit l'adresse (?suite=, ?refus=) : il est rendu à la demande */}
+            <Suspense fallback={<div className="mt-8 h-72 animate-pulse rounded-2xl bg-creux" aria-hidden="true" />}>
+              <FormulaireConnexion />
+            </Suspense>
+          </div>
         </div>
       </div>
     </main>

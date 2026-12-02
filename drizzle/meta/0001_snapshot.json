@@ -1,0 +1,2525 @@
+{
+  "id": "343dd6be-de17-4fa5-b6b1-74cfe0ab7056",
+  "prevId": "63aff8ad-0263-431e-8f95-a22822548d9a",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.articles_catalogue": {
+      "name": "articles_catalogue",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "pressing_id": {
+          "name": "pressing_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nom": {
+          "name": "nom",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prix_client": {
+          "name": "prix_client",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prix_pressing": {
+          "name": "prix_pressing",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actif": {
+          "name": "actif",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "modifie_le": {
+          "name": "modifie_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "catalogue_code_par_pressing": {
+          "name": "catalogue_code_par_pressing",
+          "columns": [
+            {
+              "expression": "pressing_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "articles_catalogue_pressing_id_pressings_id_fk": {
+          "name": "articles_catalogue_pressing_id_pressings_id_fk",
+          "tableFrom": "articles_catalogue",
+          "columnsFrom": [
+            "pressing_id"
+          ],
+          "tableTo": "pressings",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "catalogue_prix_positifs": {
+          "name": "catalogue_prix_positifs",
+          "value": "\"articles_catalogue\".\"prix_client\" >= 0 AND \"articles_catalogue\".\"prix_pressing\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.clients": {
+      "name": "clients",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "pressing_id": {
+          "name": "pressing_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "partenaire_id": {
+          "name": "partenaire_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nom": {
+          "name": "nom",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "telephone": {
+          "name": "telephone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quartier": {
+          "name": "quartier",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "clients_partenaire": {
+          "name": "clients_partenaire",
+          "columns": [
+            {
+              "expression": "partenaire_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "clients_pressing_id_pressings_id_fk": {
+          "name": "clients_pressing_id_pressings_id_fk",
+          "tableFrom": "clients",
+          "columnsFrom": [
+            "pressing_id"
+          ],
+          "tableTo": "pressings",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "clients_partenaire_id_utilisateurs_id_fk": {
+          "name": "clients_partenaire_id_utilisateurs_id_fk",
+          "tableFrom": "clients",
+          "columnsFrom": [
+            "partenaire_id"
+          ],
+          "tableTo": "utilisateurs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.commandes": {
+      "name": "commandes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "pressing_id": {
+          "name": "pressing_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numero": {
+          "name": "numero",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "partenaire_id": {
+          "name": "partenaire_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "client_id": {
+          "name": "client_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "statut": {
+          "name": "statut",
+          "type": "statut_commande",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'transmise'"
+        },
+        "etape": {
+          "name": "etape",
+          "type": "etape",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "date_promise": {
+          "name": "date_promise",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "observations": {
+          "name": "observations",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "montant_client": {
+          "name": "montant_client",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "montant_pressing": {
+          "name": "montant_pressing",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ajustement_client": {
+          "name": "ajustement_client",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "motif_ajustement": {
+          "name": "motif_ajustement",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "recue_le": {
+          "name": "recue_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "prete_le": {
+          "name": "prete_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "remise_partenaire_le": {
+          "name": "remise_partenaire_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cloturee_le": {
+          "name": "cloturee_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "commandes_numero_par_pressing": {
+          "name": "commandes_numero_par_pressing",
+          "columns": [
+            {
+              "expression": "pressing_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "numero",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "commandes_partenaire_statut": {
+          "name": "commandes_partenaire_statut",
+          "columns": [
+            {
+              "expression": "partenaire_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "statut",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "commandes_atelier": {
+          "name": "commandes_atelier",
+          "columns": [
+            {
+              "expression": "pressing_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "statut",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "etape",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "commandes_pressing_id_pressings_id_fk": {
+          "name": "commandes_pressing_id_pressings_id_fk",
+          "tableFrom": "commandes",
+          "columnsFrom": [
+            "pressing_id"
+          ],
+          "tableTo": "pressings",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "commandes_partenaire_id_utilisateurs_id_fk": {
+          "name": "commandes_partenaire_id_utilisateurs_id_fk",
+          "tableFrom": "commandes",
+          "columnsFrom": [
+            "partenaire_id"
+          ],
+          "tableTo": "utilisateurs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "commandes_client_id_clients_id_fk": {
+          "name": "commandes_client_id_clients_id_fk",
+          "tableFrom": "commandes",
+          "columnsFrom": [
+            "client_id"
+          ],
+          "tableTo": "clients",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "commandes_montants_positifs": {
+          "name": "commandes_montants_positifs",
+          "value": "\"commandes\".\"montant_client\" >= 0 AND \"commandes\".\"montant_pressing\" >= 0"
+        },
+        "commandes_etape_coherente": {
+          "name": "commandes_etape_coherente",
+          "value": "(\"commandes\".\"statut\" = 'en_traitement') = (\"commandes\".\"etape\" IS NOT NULL)"
+        },
+        "commandes_motif_si_ajustement": {
+          "name": "commandes_motif_si_ajustement",
+          "value": "\"commandes\".\"ajustement_client\" = 0 OR \"commandes\".\"motif_ajustement\" IS NOT NULL"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.comptes_auth": {
+      "name": "comptes_auth",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "provider_id": {
+          "name": "provider_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "access_token": {
+          "name": "access_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "refresh_token": {
+          "name": "refresh_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id_token": {
+          "name": "id_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "access_token_expires_at": {
+          "name": "access_token_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "refresh_token_expires_at": {
+          "name": "refresh_token_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "password": {
+          "name": "password",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "comptes_auth_utilisateur": {
+          "name": "comptes_auth_utilisateur",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "comptes_auth_user_id_utilisateurs_id_fk": {
+          "name": "comptes_auth_user_id_utilisateurs_id_fk",
+          "tableFrom": "comptes_auth",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "tableTo": "utilisateurs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.controle_pieces": {
+      "name": "controle_pieces",
+      "schema": "",
+      "columns": {
+        "controle_id": {
+          "name": "controle_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "piece_id": {
+          "name": "piece_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "verdict": {
+          "name": "verdict",
+          "type": "verdict",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "commentaire": {
+          "name": "commentaire",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "controle_pieces_controle_id_controles_id_fk": {
+          "name": "controle_pieces_controle_id_controles_id_fk",
+          "tableFrom": "controle_pieces",
+          "columnsFrom": [
+            "controle_id"
+          ],
+          "tableTo": "controles",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "controle_pieces_piece_id_pieces_id_fk": {
+          "name": "controle_pieces_piece_id_pieces_id_fk",
+          "tableFrom": "controle_pieces",
+          "columnsFrom": [
+            "piece_id"
+          ],
+          "tableTo": "pieces",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "controle_pieces_controle_id_piece_id_pk": {
+          "name": "controle_pieces_controle_id_piece_id_pk",
+          "columns": [
+            "controle_id",
+            "piece_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ecart_commente": {
+          "name": "ecart_commente",
+          "value": "\"controle_pieces\".\"verdict\" = 'conforme' OR \"controle_pieces\".\"commentaire\" IS NOT NULL"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.controles": {
+      "name": "controles",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "pressing_id": {
+          "name": "pressing_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "commande_id": {
+          "name": "commande_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "type_controle",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "effectue_par": {
+          "name": "effectue_par",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "confirme_par": {
+          "name": "confirme_par",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "confirme_le": {
+          "name": "confirme_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "controles_un_par_type": {
+          "name": "controles_un_par_type",
+          "columns": [
+            {
+              "expression": "commande_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "controles_pressing_id_pressings_id_fk": {
+          "name": "controles_pressing_id_pressings_id_fk",
+          "tableFrom": "controles",
+          "columnsFrom": [
+            "pressing_id"
+          ],
+          "tableTo": "pressings",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "controles_commande_id_commandes_id_fk": {
+          "name": "controles_commande_id_commandes_id_fk",
+          "tableFrom": "controles",
+          "columnsFrom": [
+            "commande_id"
+          ],
+          "tableTo": "commandes",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "controles_effectue_par_utilisateurs_id_fk": {
+          "name": "controles_effectue_par_utilisateurs_id_fk",
+          "tableFrom": "controles",
+          "columnsFrom": [
+            "effectue_par"
+          ],
+          "tableTo": "utilisateurs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "controles_confirme_par_utilisateurs_id_fk": {
+          "name": "controles_confirme_par_utilisateurs_id_fk",
+          "tableFrom": "controles",
+          "columnsFrom": [
+            "confirme_par"
+          ],
+          "tableTo": "utilisateurs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.depenses": {
+      "name": "depenses",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "pressing_id": {
+          "name": "pressing_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "categorie": {
+          "name": "categorie",
+          "type": "categorie_depense",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "libelle": {
+          "name": "libelle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "montant": {
+          "name": "montant",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "date_depense": {
+          "name": "date_depense",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "saisi_par": {
+          "name": "saisi_par",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "depenses_periode": {
+          "name": "depenses_periode",
+          "columns": [
+            {
+              "expression": "pressing_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "date_depense",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "depenses_pressing_id_pressings_id_fk": {
+          "name": "depenses_pressing_id_pressings_id_fk",
+          "tableFrom": "depenses",
+          "columnsFrom": [
+            "pressing_id"
+          ],
+          "tableTo": "pressings",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "depenses_saisi_par_utilisateurs_id_fk": {
+          "name": "depenses_saisi_par_utilisateurs_id_fk",
+          "tableFrom": "depenses",
+          "columnsFrom": [
+            "saisi_par"
+          ],
+          "tableTo": "utilisateurs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "depenses_montant_positif": {
+          "name": "depenses_montant_positif",
+          "value": "\"depenses\".\"montant\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.evenements_commande": {
+      "name": "evenements_commande",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "pressing_id": {
+          "name": "pressing_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "commande_id": {
+          "name": "commande_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "auteur_id": {
+          "name": "auteur_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "de_statut": {
+          "name": "de_statut",
+          "type": "statut_commande",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vers_statut": {
+          "name": "vers_statut",
+          "type": "statut_commande",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "de_etape": {
+          "name": "de_etape",
+          "type": "etape",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vers_etape": {
+          "name": "vers_etape",
+          "type": "etape",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ecarts": {
+          "name": "ecarts",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "observation": {
+          "name": "observation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "evenements_commande_chrono": {
+          "name": "evenements_commande_chrono",
+          "columns": [
+            {
+              "expression": "commande_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "cree_le",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "evenements_commande_pressing_id_pressings_id_fk": {
+          "name": "evenements_commande_pressing_id_pressings_id_fk",
+          "tableFrom": "evenements_commande",
+          "columnsFrom": [
+            "pressing_id"
+          ],
+          "tableTo": "pressings",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "evenements_commande_commande_id_commandes_id_fk": {
+          "name": "evenements_commande_commande_id_commandes_id_fk",
+          "tableFrom": "evenements_commande",
+          "columnsFrom": [
+            "commande_id"
+          ],
+          "tableTo": "commandes",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "evenements_commande_auteur_id_utilisateurs_id_fk": {
+          "name": "evenements_commande_auteur_id_utilisateurs_id_fk",
+          "tableFrom": "evenements_commande",
+          "columnsFrom": [
+            "auteur_id"
+          ],
+          "tableTo": "utilisateurs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.incidents": {
+      "name": "incidents",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "pressing_id": {
+          "name": "pressing_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numero": {
+          "name": "numero",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "commande_id": {
+          "name": "commande_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "piece_id": {
+          "name": "piece_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "type": {
+          "name": "type",
+          "type": "type_incident",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "statut_constat": {
+          "name": "statut_constat",
+          "type": "statut_commande",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "etape_constat": {
+          "name": "etape_constat",
+          "type": "etape",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "photo_cle": {
+          "name": "photo_cle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "statut": {
+          "name": "statut",
+          "type": "statut_incident",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'declare'"
+        },
+        "montant_indemnisation": {
+          "name": "montant_indemnisation",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "declare_par": {
+          "name": "declare_par",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "resolu_le": {
+          "name": "resolu_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "incidents_numero_par_pressing": {
+          "name": "incidents_numero_par_pressing",
+          "columns": [
+            {
+              "expression": "pressing_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "numero",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "incidents_ouverts": {
+          "name": "incidents_ouverts",
+          "columns": [
+            {
+              "expression": "pressing_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "statut",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "incidents_pressing_id_pressings_id_fk": {
+          "name": "incidents_pressing_id_pressings_id_fk",
+          "tableFrom": "incidents",
+          "columnsFrom": [
+            "pressing_id"
+          ],
+          "tableTo": "pressings",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "incidents_commande_id_commandes_id_fk": {
+          "name": "incidents_commande_id_commandes_id_fk",
+          "tableFrom": "incidents",
+          "columnsFrom": [
+            "commande_id"
+          ],
+          "tableTo": "commandes",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "incidents_piece_id_pieces_id_fk": {
+          "name": "incidents_piece_id_pieces_id_fk",
+          "tableFrom": "incidents",
+          "columnsFrom": [
+            "piece_id"
+          ],
+          "tableTo": "pieces",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "incidents_declare_par_utilisateurs_id_fk": {
+          "name": "incidents_declare_par_utilisateurs_id_fk",
+          "tableFrom": "incidents",
+          "columnsFrom": [
+            "declare_par"
+          ],
+          "tableTo": "utilisateurs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.journal_audit": {
+      "name": "journal_audit",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "pressing_id": {
+          "name": "pressing_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "auteur_id": {
+          "name": "auteur_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "objet_type": {
+          "name": "objet_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "objet_id": {
+          "name": "objet_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "details": {
+          "name": "details",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "journal_chrono": {
+          "name": "journal_chrono",
+          "columns": [
+            {
+              "expression": "pressing_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "cree_le",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "journal_audit_pressing_id_pressings_id_fk": {
+          "name": "journal_audit_pressing_id_pressings_id_fk",
+          "tableFrom": "journal_audit",
+          "columnsFrom": [
+            "pressing_id"
+          ],
+          "tableTo": "pressings",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "journal_audit_auteur_id_utilisateurs_id_fk": {
+          "name": "journal_audit_auteur_id_utilisateurs_id_fk",
+          "tableFrom": "journal_audit",
+          "columnsFrom": [
+            "auteur_id"
+          ],
+          "tableTo": "utilisateurs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.lignes_commande": {
+      "name": "lignes_commande",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "commande_id": {
+          "name": "commande_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "article_id": {
+          "name": "article_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "libelle": {
+          "name": "libelle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quantite": {
+          "name": "quantite",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prix_client_unitaire": {
+          "name": "prix_client_unitaire",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prix_pressing_unitaire": {
+          "name": "prix_pressing_unitaire",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "etat_constate": {
+          "name": "etat_constate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "lignes_commande_commande_id_commandes_id_fk": {
+          "name": "lignes_commande_commande_id_commandes_id_fk",
+          "tableFrom": "lignes_commande",
+          "columnsFrom": [
+            "commande_id"
+          ],
+          "tableTo": "commandes",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "lignes_commande_article_id_articles_catalogue_id_fk": {
+          "name": "lignes_commande_article_id_articles_catalogue_id_fk",
+          "tableFrom": "lignes_commande",
+          "columnsFrom": [
+            "article_id"
+          ],
+          "tableTo": "articles_catalogue",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "lignes_quantite_positive": {
+          "name": "lignes_quantite_positive",
+          "value": "\"lignes_commande\".\"quantite\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.limites_debit": {
+      "name": "limites_debit",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "count": {
+          "name": "count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "last_request": {
+          "name": "last_request",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "limites_debit_key_unique": {
+          "name": "limites_debit_key_unique",
+          "columns": [
+            "key"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.notifications": {
+      "name": "notifications",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "pressing_id": {
+          "name": "pressing_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "destinataire_id": {
+          "name": "destinataire_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "titre": {
+          "name": "titre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "corps": {
+          "name": "corps",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lien": {
+          "name": "lien",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lue_le": {
+          "name": "lue_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "notifications_non_lues": {
+          "name": "notifications_non_lues",
+          "columns": [
+            {
+              "expression": "destinataire_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lue_le",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "notifications_pressing_id_pressings_id_fk": {
+          "name": "notifications_pressing_id_pressings_id_fk",
+          "tableFrom": "notifications",
+          "columnsFrom": [
+            "pressing_id"
+          ],
+          "tableTo": "pressings",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "notifications_destinataire_id_utilisateurs_id_fk": {
+          "name": "notifications_destinataire_id_utilisateurs_id_fk",
+          "tableFrom": "notifications",
+          "columnsFrom": [
+            "destinataire_id"
+          ],
+          "tableTo": "utilisateurs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.paiement_commandes": {
+      "name": "paiement_commandes",
+      "schema": "",
+      "columns": {
+        "paiement_id": {
+          "name": "paiement_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "commande_id": {
+          "name": "commande_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "montant_affecte": {
+          "name": "montant_affecte",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "paiement_commandes_paiement_id_paiements_id_fk": {
+          "name": "paiement_commandes_paiement_id_paiements_id_fk",
+          "tableFrom": "paiement_commandes",
+          "columnsFrom": [
+            "paiement_id"
+          ],
+          "tableTo": "paiements",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "paiement_commandes_commande_id_commandes_id_fk": {
+          "name": "paiement_commandes_commande_id_commandes_id_fk",
+          "tableFrom": "paiement_commandes",
+          "columnsFrom": [
+            "commande_id"
+          ],
+          "tableTo": "commandes",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "paiement_commandes_paiement_id_commande_id_pk": {
+          "name": "paiement_commandes_paiement_id_commande_id_pk",
+          "columns": [
+            "paiement_id",
+            "commande_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "affectation_positive": {
+          "name": "affectation_positive",
+          "value": "\"paiement_commandes\".\"montant_affecte\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.paiements": {
+      "name": "paiements",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "pressing_id": {
+          "name": "pressing_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "partenaire_id": {
+          "name": "partenaire_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "montant": {
+          "name": "montant",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mode": {
+          "name": "mode",
+          "type": "mode_paiement",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reference": {
+          "name": "reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "statut": {
+          "name": "statut",
+          "type": "statut_paiement",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'declare'"
+        },
+        "declare_par": {
+          "name": "declare_par",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "declare_le": {
+          "name": "declare_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "traite_par": {
+          "name": "traite_par",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "traite_le": {
+          "name": "traite_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "motif_rejet": {
+          "name": "motif_rejet",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "paiements_partenaire": {
+          "name": "paiements_partenaire",
+          "columns": [
+            {
+              "expression": "partenaire_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "statut",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "paiements_pressing_id_pressings_id_fk": {
+          "name": "paiements_pressing_id_pressings_id_fk",
+          "tableFrom": "paiements",
+          "columnsFrom": [
+            "pressing_id"
+          ],
+          "tableTo": "pressings",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "paiements_partenaire_id_utilisateurs_id_fk": {
+          "name": "paiements_partenaire_id_utilisateurs_id_fk",
+          "tableFrom": "paiements",
+          "columnsFrom": [
+            "partenaire_id"
+          ],
+          "tableTo": "utilisateurs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "paiements_declare_par_utilisateurs_id_fk": {
+          "name": "paiements_declare_par_utilisateurs_id_fk",
+          "tableFrom": "paiements",
+          "columnsFrom": [
+            "declare_par"
+          ],
+          "tableTo": "utilisateurs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "paiements_traite_par_utilisateurs_id_fk": {
+          "name": "paiements_traite_par_utilisateurs_id_fk",
+          "tableFrom": "paiements",
+          "columnsFrom": [
+            "traite_par"
+          ],
+          "tableTo": "utilisateurs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "paiements_montant_positif": {
+          "name": "paiements_montant_positif",
+          "value": "\"paiements\".\"montant\" > 0"
+        },
+        "paiements_traitement_coherent": {
+          "name": "paiements_traitement_coherent",
+          "value": "(\"paiements\".\"statut\" = 'declare') = (\"paiements\".\"traite_par\" IS NULL)"
+        },
+        "paiements_motif_si_rejet": {
+          "name": "paiements_motif_si_rejet",
+          "value": "\"paiements\".\"statut\" <> 'rejete' OR \"paiements\".\"motif_rejet\" IS NOT NULL"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.pieces": {
+      "name": "pieces",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "pressing_id": {
+          "name": "pressing_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "commande_id": {
+          "name": "commande_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ligne_id": {
+          "name": "ligne_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "etiquette": {
+          "name": "etiquette",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "pieces_etiquette_par_pressing": {
+          "name": "pieces_etiquette_par_pressing",
+          "columns": [
+            {
+              "expression": "pressing_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "etiquette",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "pieces_commande": {
+          "name": "pieces_commande",
+          "columns": [
+            {
+              "expression": "commande_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "pieces_pressing_id_pressings_id_fk": {
+          "name": "pieces_pressing_id_pressings_id_fk",
+          "tableFrom": "pieces",
+          "columnsFrom": [
+            "pressing_id"
+          ],
+          "tableTo": "pressings",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "pieces_commande_id_commandes_id_fk": {
+          "name": "pieces_commande_id_commandes_id_fk",
+          "tableFrom": "pieces",
+          "columnsFrom": [
+            "commande_id"
+          ],
+          "tableTo": "commandes",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "pieces_ligne_id_lignes_commande_id_fk": {
+          "name": "pieces_ligne_id_lignes_commande_id_fk",
+          "tableFrom": "pieces",
+          "columnsFrom": [
+            "ligne_id"
+          ],
+          "tableTo": "lignes_commande",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.pressings": {
+      "name": "pressings",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "nom": {
+          "name": "nom",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "telephone": {
+          "name": "telephone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "adresse": {
+          "name": "adresse",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "seuil_solde_partenaire": {
+          "name": "seuil_solde_partenaire",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 100000
+        },
+        "delai_etape_bloquee_heures": {
+          "name": "delai_etape_bloquee_heures",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 24
+        },
+        "delai_standard_heures": {
+          "name": "delai_standard_heures",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 48
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.sessions": {
+      "name": "sessions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token": {
+          "name": "token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "ip_address": {
+          "name": "ip_address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "user_agent": {
+          "name": "user_agent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "sessions_utilisateur": {
+          "name": "sessions_utilisateur",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "sessions_user_id_utilisateurs_id_fk": {
+          "name": "sessions_user_id_utilisateurs_id_fk",
+          "tableFrom": "sessions",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "tableTo": "utilisateurs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "sessions_token_unique": {
+          "name": "sessions_token_unique",
+          "columns": [
+            "token"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.utilisateurs": {
+      "name": "utilisateurs",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "pressing_id": {
+          "name": "pressing_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nom": {
+          "name": "nom",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "telephone": {
+          "name": "telephone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "telephone_verifie": {
+          "name": "telephone_verifie",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email_verifie": {
+          "name": "email_verifie",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "image": {
+          "name": "image",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "role": {
+          "name": "role",
+          "type": "role",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zone": {
+          "name": "zone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "actif": {
+          "name": "actif",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "modifie_le": {
+          "name": "modifie_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "utilisateurs_telephone": {
+          "name": "utilisateurs_telephone",
+          "columns": [
+            {
+              "expression": "telephone",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "utilisateurs_email": {
+          "name": "utilisateurs_email",
+          "columns": [
+            {
+              "expression": "email",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "utilisateurs_role": {
+          "name": "utilisateurs_role",
+          "columns": [
+            {
+              "expression": "pressing_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "role",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "utilisateurs_pressing_id_pressings_id_fk": {
+          "name": "utilisateurs_pressing_id_pressings_id_fk",
+          "tableFrom": "utilisateurs",
+          "columnsFrom": [
+            "pressing_id"
+          ],
+          "tableTo": "pressings",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.verifications": {
+      "name": "verifications",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "identifier": {
+          "name": "identifier",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "verifications_identifiant": {
+          "name": "verifications_identifiant",
+          "columns": [
+            {
+              "expression": "identifier",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.categorie_depense": {
+      "name": "categorie_depense",
+      "schema": "public",
+      "values": [
+        "consommables",
+        "energie",
+        "maintenance",
+        "autre"
+      ]
+    },
+    "public.etape": {
+      "name": "etape",
+      "schema": "public",
+      "values": [
+        "etiquetage",
+        "lavage",
+        "tri",
+        "repassage",
+        "rangement"
+      ]
+    },
+    "public.mode_paiement": {
+      "name": "mode_paiement",
+      "schema": "public",
+      "values": [
+        "especes",
+        "mobile_money",
+        "autre"
+      ]
+    },
+    "public.role": {
+      "name": "role",
+      "schema": "public",
+      "values": [
+        "admin",
+        "partenaire",
+        "blanchisseur",
+        "gestionnaire"
+      ]
+    },
+    "public.statut_commande": {
+      "name": "statut_commande",
+      "schema": "public",
+      "values": [
+        "transmise",
+        "en_traitement",
+        "prete",
+        "remise_partenaire",
+        "cloturee",
+        "annulee"
+      ]
+    },
+    "public.statut_incident": {
+      "name": "statut_incident",
+      "schema": "public",
+      "values": [
+        "declare",
+        "en_traitement",
+        "resolu",
+        "indemnise"
+      ]
+    },
+    "public.statut_paiement": {
+      "name": "statut_paiement",
+      "schema": "public",
+      "values": [
+        "declare",
+        "confirme",
+        "rejete"
+      ]
+    },
+    "public.type_controle": {
+      "name": "type_controle",
+      "schema": "public",
+      "values": [
+        "reception",
+        "remise"
+      ]
+    },
+    "public.type_incident": {
+      "name": "type_incident",
+      "schema": "public",
+      "values": [
+        "endommage",
+        "tache",
+        "perdu",
+        "ecart"
+      ]
+    },
+    "public.verdict": {
+      "name": "verdict",
+      "schema": "public",
+      "values": [
+        "conforme",
+        "ecart"
+      ]
+    }
+  },
+  "schemas": {},
+  "views": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
