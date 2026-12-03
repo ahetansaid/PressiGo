@@ -10,8 +10,10 @@ import { Icone } from "../icone";
 /** Messages en langage clair : jamais de code d'erreur brut à l'écran. */
 function messageErreur(status: number | undefined, code: string | undefined): string {
   if (status === 429) return "Trop de tentatives. Patientez une minute avant de réessayer.";
+  // Le hook de src/lib/auth.ts refuse la session d'un compte suspendu, APRÈS vérification du mot de passe :
+  // ce message ne révèle donc rien à qui ne connaît pas le mot de passe.
+  if (code === "FAILED_TO_CREATE_SESSION") return "Ce compte est suspendu. Contactez l'administrateur du pressing.";
   if (code === "INVALID_PHONE_NUMBER_OR_PASSWORD" || status === 401) return "Numéro ou mot de passe incorrect. Vérifiez votre saisie et réessayez.";
-  if (status === 403) return "Ce compte est suspendu. Contactez l'administrateur du pressing.";
   return "La connexion n'a pas abouti. Vérifiez votre connexion internet et réessayez.";
 }
 

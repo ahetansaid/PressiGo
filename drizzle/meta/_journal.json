@@ -15,6 +15,13 @@
       "when": 1796233975029,
       "tag": "0001_ajout-seul",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796302246897,
+      "tag": "0002_auth-id-par-defaut",
+      "breakpoints": true
     }
   ]
 }

@@ -87,11 +87,15 @@ export const utilisateurs = pgTable(
   ],
 );
 
-/* ---------- tables techniques de Better Auth (noms français, colonnes attendues par la bibliothèque) ---------- */
+/*
+ * ---------- tables techniques de Better Auth (noms français, colonnes attendues par la bibliothèque) ----------
+ * Avec `generateId: "uuid"`, Better Auth n'envoie PAS d'identifiant : il compte sur la base
+ * (`values (default, …)`). Chaque `id` doit donc avoir `defaultRandom()`, sinon connexion en erreur 500.
+ */
 export const sessions = pgTable(
   "sessions",
   {
-    id: uuid().primaryKey(),
+    id: uuid().defaultRandom().primaryKey(),
     expiresAt: timestamp({ withTimezone: true }).notNull(),
     token: text().notNull().unique(),
     createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
@@ -109,7 +113,7 @@ export const sessions = pgTable(
 export const comptesAuth = pgTable(
   "comptes_auth",
   {
-    id: uuid().primaryKey(),
+    id: uuid().defaultRandom().primaryKey(),
     accountId: text().notNull(),
     providerId: text().notNull(),
     userId: uuid()
@@ -131,7 +135,7 @@ export const comptesAuth = pgTable(
 export const verifications = pgTable(
   "verifications",
   {
-    id: uuid().primaryKey(),
+    id: uuid().defaultRandom().primaryKey(),
     identifier: text().notNull(),
     value: text().notNull(),
     expiresAt: timestamp({ withTimezone: true }).notNull(),
@@ -143,7 +147,7 @@ export const verifications = pgTable(
 
 /** Limitation des tentatives (connexion notamment), stockée en base pour survivre aux redémarrages. */
 export const limitesDebit = pgTable("limites_debit", {
-  id: uuid().primaryKey(),
+  id: uuid().defaultRandom().primaryKey(),
   key: text().notNull().unique(),
   count: integer().notNull(),
   lastRequest: bigint({ mode: "number" }).notNull(),

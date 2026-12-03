@@ -6,6 +6,7 @@ import { phoneNumber } from "better-auth/plugins/phone-number";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
+import { proxysDeConfiance } from "./acces-auth";
 
 /**
  * Authentification (ADR-001 §2 et §5).
@@ -13,6 +14,8 @@ import * as schema from "@/db/schema";
  * - Aucune inscription libre : les comptes sont créés par l'administrateur (src/lib/comptes.ts).
  * - La table « user » de Better Auth EST notre table `utilisateurs` (mapping des champs ci-dessous).
  * - Tentatives de connexion limitées et comptées en base.
+ * - Seules quelques routes sont joignables depuis le navigateur : liste blanche dans src/lib/acces-auth.ts.
+ *   Les routes OTP du plugin téléphone restent donc fermées tant qu'aucun SMS n'est envoyé (SEC-001).
  */
 export const auth = betterAuth({
   appName: "PressiGo",
@@ -32,6 +35,9 @@ export const auth = betterAuth({
   advanced: {
     database: { generateId: "uuid" },
     cookiePrefix: "pressigo",
+    // SEC-002 : l'IP du visiteur est lue derrière nginx, jamais prise telle que le navigateur l'annonce.
+    // Sans cela, la limitation de débit est contournable ou partagée par tous les visiteurs.
+    ipAddress: { trustedProxies: proxysDeConfiance(process.env.TRUSTED_PROXIES) },
   },
 
   user: {
@@ -70,7 +76,6 @@ export const auth = betterAuth({
     max: 60,
     customRules: {
       "/sign-in/phone-number": { window: 60, max: 5 },
-      "/sign-in/email": { window: 60, max: 5 },
     },
   },
 
