@@ -1,9 +1,10 @@
 import "server-only";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { auth } from "./auth";
 import { estRole } from "@/domain/roles";
-import type { Role } from "@/domain/commande/machine";
+import type { Acteur, Role } from "@/domain/commande/machine";
 
 /**
  * Couche d'accès aux données (DAL) : SEUL endroit qui lit la session.
@@ -17,12 +18,13 @@ export type UtilisateurCourant = {
   pressingId: string;
 };
 
-export async function lireUtilisateur(): Promise<UtilisateurCourant | null> {
+/** Une seule lecture de session par requête, même si plusieurs composants la demandent. */
+export const lireUtilisateur = cache(async (): Promise<UtilisateurCourant | null> => {
   const session = await auth.api.getSession({ headers: await headers() });
   const u = session?.user;
   if (!u || !estRole(u.role) || !u.actif) return null;
   return { id: u.id, nom: u.name, role: u.role, pressingId: u.pressingId };
-}
+});
 
 /** Exige une session et l'un des rôles donnés ; sinon renvoie vers la connexion. */
 export async function exigerUtilisateur(roles: readonly Role[]): Promise<UtilisateurCourant> {
@@ -30,4 +32,9 @@ export async function exigerUtilisateur(roles: readonly Role[]): Promise<Utilisa
   if (!u) redirect("/connexion");
   if (!roles.includes(u.role)) redirect("/connexion?refus=1");
   return u;
+}
+
+/** Acteur des règles métier, dérivé de la session. */
+export function acteurDe(u: UtilisateurCourant): Acteur {
+  return { id: u.id, role: u.role, pressingId: u.pressingId };
 }

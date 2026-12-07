@@ -8,9 +8,24 @@ import type { Role } from "@/domain/commande/machine";
 
 /**
  * Coquille commune des 4 espaces. La partie qui lit la session est sous <Suspense> :
- * le cadre s'affiche tout de suite, le contenu protégé arrive dès que la session est vérifiée.
+ * le cadre s'affiche tout de suite, le contenu protégé n'est rendu qu'APRÈS la vérification
+ * (compte actif, bon rôle) ; sans elle, rien du contenu n'est calculé ni envoyé.
+ *
+ * - `titre` : page d'accueil simple (« Bonjour … » + sous-titre) ;
+ * - sans `titre`, chaque page affiche son propre titre ;
+ * - `navigation` : menu de l'espace (barre basse sur téléphone).
  */
-export function Espace({ role, titre, children }: { role: Role; titre: string; children: React.ReactNode }) {
+export function Espace({
+  role,
+  titre,
+  navigation,
+  children,
+}: {
+  role: Role;
+  titre?: string;
+  navigation?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
     <>
       <header className="sticky top-[calc(env(safe-area-inset-top,0px)+0.75rem)] z-30 px-4">
@@ -22,7 +37,8 @@ export function Espace({ role, titre, children }: { role: Role; titre: string; c
           </div>
         </div>
       </header>
-      <main id="contenu" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-12 sm:px-8">
+      {navigation}
+      <main id="contenu" tabIndex={-1} className={`mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-8 ${navigation ? "pb-28 sm:pb-12" : ""}`}>
         <Suspense fallback={<p className="text-encre-2">Vérification de votre session…</p>}>
           <Protege role={role} titre={titre}>
             {children}
@@ -33,8 +49,9 @@ export function Espace({ role, titre, children }: { role: Role; titre: string; c
   );
 }
 
-async function Protege({ role, titre, children }: { role: Role; titre: string; children: React.ReactNode }) {
+async function Protege({ role, titre, children }: { role: Role; titre?: string; children: React.ReactNode }) {
   const u = await exigerUtilisateur([role]);
+  if (!titre) return <>{children}</>;
   return (
     <>
       <p className="inline-flex items-center gap-2 rounded-full bg-coque px-3 py-1 text-xs font-medium tracking-[0.16em] text-encre-2 uppercase ring-1 ring-trait">
@@ -50,7 +67,7 @@ async function Protege({ role, titre, children }: { role: Role; titre: string; c
   );
 }
 
-/** Contenu provisoire des espaces, en attendant les écrans de l'étape 3. */
+/** Contenu provisoire des espaces, en attendant leurs écrans. */
 export function BientotDisponible({ ecrans }: { ecrans: string[] }) {
   return (
     <div className="coque max-w-2xl">
