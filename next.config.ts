@@ -13,6 +13,12 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  experimental: {
+    serverActions: {
+      // photo d'incident réduite dans le navigateur (~300 Ko) ; le service refuse au-delà de 3 Mo
+      bodySizeLimit: "4mb",
+    },
+  },
   turbopack: {
     rules: {
       "*.css": {
@@ -22,7 +28,15 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/:path*", headers: enTetesSecurite }];
+    return [
+      { source: "/:path*", headers: enTetesSecurite },
+      // photos d'incident : ces en-têtes écrasent ceux de la route ; la dernière règle l'emporte.
+      // Un fichier piégé qui passerait la vérification ne pourrait rien exécuter.
+      {
+        source: "/api/photos/:path*",
+        headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; frame-ancestors 'none'; sandbox" }],
+      },
+    ];
   },
 };
 

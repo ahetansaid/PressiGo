@@ -63,7 +63,8 @@ export type DetailCommande = {
   creeLe: Date;
   client: { nom: string; telephone: string; quartier: string | null };
   lignes: { libelle: string; quantite: number; prixClientUnitaire: number; prixPressingUnitaire: number }[];
-  pieces: { id: string; etiquette: string; libelle: string }[];
+  /** `ecartReception` : ce que l'atelier a constaté au comptoir, null si l'article était conforme ou pas encore reçu. */
+  pieces: { id: string; etiquette: string; libelle: string; ecartReception: string | null }[];
   evenements: {
     action: string;
     versStatut: StatutCommande;
@@ -107,7 +108,7 @@ export async function lireCommande(db: BaseDeDonnees, p: Proprietaire, commandeI
   if (!c) return null;
 
   const auteur = alias(schema.utilisateurs, "auteur");
-  const [lignes, pieces, evenements] = await Promise.all([
+  const [lignes, pieces, ecarts, evenements] = await Promise.all([
     db
       .select({
         libelle: schema.lignesCommande.libelle,
@@ -123,6 +124,17 @@ export async function lireCommande(db: BaseDeDonnees, p: Proprietaire, commandeI
       .innerJoin(schema.lignesCommande, eq(schema.lignesCommande.id, schema.pieces.ligneId))
       .where(eq(schema.pieces.commandeId, c.id))
       .orderBy(asc(schema.pieces.etiquette)),
+    db
+      .select({ pieceId: schema.controlePieces.pieceId, commentaire: schema.controlePieces.commentaire })
+      .from(schema.controlePieces)
+      .innerJoin(schema.controles, eq(schema.controles.id, schema.controlePieces.controleId))
+      .where(
+        and(
+          eq(schema.controles.commandeId, c.id),
+          eq(schema.controles.type, "reception"),
+          eq(schema.controlePieces.verdict, "ecart"),
+        ),
+      ),
     db
       .select({
         action: schema.evenementsCommande.action,
@@ -152,7 +164,10 @@ export async function lireCommande(db: BaseDeDonnees, p: Proprietaire, commandeI
     creeLe: c.creeLe,
     client: { nom: c.clientNom, telephone: c.clientTelephone, quartier: c.clientQuartier },
     lignes,
-    pieces,
+    pieces: pieces.map((piece) => ({
+      ...piece,
+      ecartReception: ecarts.find((e) => e.pieceId === piece.id)?.commentaire ?? null,
+    })),
     evenements,
   };
 }

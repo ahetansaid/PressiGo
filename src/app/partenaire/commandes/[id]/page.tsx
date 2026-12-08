@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
-import { Icone, type NomIcone } from "@/components/icone";
-import { EtatCommande, LIBELLE_ETAPE } from "@/components/partenaire/etat-commande";
-import { formaterHorodatage, formaterJour, joursDeRetard, jourLocal } from "@/domain/dates";
+import { ListeIncidents } from "@/components/commande/incidents";
+import { Suivi } from "@/components/commande/suivi";
+import { Icone } from "@/components/icone";
+import { EtatCommande } from "@/components/partenaire/etat-commande";
+import { formaterJour, joursDeRetard, jourLocal } from "@/domain/dates";
 import { formaterFCFA } from "@/domain/montants";
 import { formaterTelephone } from "@/domain/telephone";
-import { exigerUtilisateur } from "@/lib/dal";
+import { acteurDe, exigerUtilisateur } from "@/lib/dal";
+import { incidentsDeCommande } from "@/lib/services/incidents";
 import { lireCommande, type DetailCommande } from "@/lib/services/lectures-partenaire";
 import { ActionsCommande } from "./actions-commande";
 
@@ -30,6 +33,7 @@ async function Detail({
   // filtre pressing + propriétaire dans la requête : la commande d'un autre donne une page introuvable
   const c = await lireCommande(db, u, id);
   if (!c) notFound();
+  const incidents = await incidentsDeCommande(db, acteurDe(u), c.id);
 
   const aujourdHui = jourLocal();
   const enCours = c.statut === "transmise" || c.statut === "en_traitement";
@@ -73,34 +77,14 @@ async function Detail({
         <ActionsCommande commandeId={c.id} statut={c.statut} pieces={c.pieces} montantClient={c.montantClient} />
       </div>
 
+      {incidents.length > 0 ? (
+        <Carte titre={`Incidents · ${incidents.length}`}>
+          <ListeIncidents incidents={incidents} />
+        </Carte>
+      ) : null}
+
       <Carte titre="Suivi">
-        <ol className="grid gap-3">
-          {c.evenements.map((e, i) => {
-            const p = presenterEvenement(e);
-            return (
-              <li key={i} className="flex gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ok-fond text-ok">
-                  <Icone nom={p.icone} className="size-4" />
-                </span>
-                <div className="flex-1">
-                  <p className="font-medium">{p.libelle}</p>
-                  <p className="text-sm text-encre-2">
-                    Par {e.auteur} · <time dateTime={e.creeLe.toISOString()}>{formaterHorodatage(e.creeLe)}</time>
-                  </p>
-                  {e.observation ? <p className="mt-0.5 text-sm text-encre-2">« {e.observation} »</p> : null}
-                </div>
-              </li>
-            );
-          })}
-          {c.statut === "en_traitement" && c.etape ? (
-            <li className="flex gap-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-doux text-accent">
-                <Icone nom="horloge" className="size-4" />
-              </span>
-              <p className="flex-1 self-center font-medium">{LIBELLE_ETAPE[c.etape]} en cours</p>
-            </li>
-          ) : null}
-        </ol>
+        <Suivi evenements={c.evenements} enCours={c.statut === "en_traitement" ? c.etape : null} />
       </Carte>
 
       <Carte titre={`Articles · ${c.pieces.length}`}>
@@ -115,8 +99,30 @@ async function Detail({
           ))}
         </ul>
         {c.observations ? <p className="mt-2 text-sm text-encre-2">Remarques à la prise : {c.observations}</p> : null}
+        <EcartsReception pieces={c.pieces} />
         <Montants c={c} />
       </Carte>
+    </div>
+  );
+}
+
+/** Ce que l'atelier a constaté au comptoir : à transmettre au client avant la remise. */
+function EcartsReception({ pieces }: { pieces: DetailCommande["pieces"] }) {
+  const ecarts = pieces.filter((p) => p.ecartReception);
+  if (ecarts.length === 0) return null;
+  return (
+    <div className="mt-3 rounded-2xl bg-attente-fond px-4 py-3 text-attente">
+      <p className="flex items-center gap-2 font-medium">
+        <Icone nom="alerte" className="size-4 shrink-0" />
+        {ecarts.length > 1 ? `${ecarts.length} écarts constatés` : "1 écart constaté"} à la réception par l&apos;atelier
+      </p>
+      <ul className="mt-1 grid gap-1 text-sm">
+        {ecarts.map((p) => (
+          <li key={p.id}>
+            {p.libelle} <span className="font-mono">({p.etiquette})</span> : {p.ecartReception}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -148,29 +154,3 @@ function Montants({ c }: { c: DetailCommande }) {
   );
 }
 
-function presenterEvenement(e: DetailCommande["evenements"][number]): { libelle: string; icone: NomIcone } {
-  switch (e.action) {
-    case "creer":
-      return { libelle: "Commande transmise au pressing", icone: "check" };
-    case "receptionner":
-      return {
-        libelle: e.ecarts > 0 ? `Reçue et vérifiée · ${e.ecarts} écart${e.ecarts > 1 ? "s" : ""} constaté${e.ecarts > 1 ? "s" : ""}` : "Reçue et vérifiée, tout est conforme",
-        icone: "main",
-      };
-    case "valider_etape":
-      return e.versStatut === "prete"
-        ? { libelle: "Rangement terminé : commande prête", icone: "boite" }
-        : // les cinq étapes sont au masculin (l'étiquetage, le lavage, le tri…)
-          { libelle: `${e.deEtape ? LIBELLE_ETAPE[e.deEtape] : "Étape"} terminé`, icone: "check" };
-    case "reporter":
-      return { libelle: "Étiquetage reporté", icone: "horloge" };
-    case "recuperer":
-      return { libelle: "Récupérée au pressing, articles vérifiés", icone: "sac" };
-    case "remettre_client":
-      return { libelle: "Remise au client", icone: "check" };
-    case "annuler":
-      return { libelle: "Commande annulée", icone: "moins" };
-    default:
-      return { libelle: e.action, icone: "check" };
-  }
-}

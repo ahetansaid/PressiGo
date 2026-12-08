@@ -5,25 +5,17 @@
  */
 import "dotenv/config";
 import { eq, sql } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/node-postgres";
-import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { Client, Pool } from "pg";
+import type { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as schema from "@/db/schema";
 import { ETAPES, type Acteur } from "@/domain/commande/machine";
 import { INTROUVABLE, type BaseDeDonnees } from "./base";
+import { creerBaseDeTest, creerPersonne } from "./base-de-test";
 import { creerClient, creerCommande, transitionner } from "./commandes";
 import { catalogueActif, lireCommande, listerClients, listerCommandes } from "./lectures-partenaire";
 
 const URL_APP = process.env.DATABASE_URL;
 const AUJ = "2026-12-07";
-
-function urlDeTest(url: string): string {
-  const u = new URL(url);
-  u.pathname = `${u.pathname.replace(/^\//, "")}_test`;
-  if (!u.pathname.endsWith("_test")) throw new Error("garde-fou : la base de test doit finir par _test");
-  return u.toString();
-}
 
 // base réelle + disque lent : 5 s par défaut ne suffisent pas pour un circuit complet
 describe.skipIf(!URL_APP)("services commandes (base réelle)", { timeout: 180_000 }, () => {
@@ -36,30 +28,14 @@ describe.skipIf(!URL_APP)("services commandes (base réelle)", { timeout: 180_00
   let clientA1: string, clientA2: string, clientB: string;
 
   beforeAll(async () => {
-    const urlTest = urlDeTest(URL_APP!);
-    const nomBase = new URL(urlTest).pathname.slice(1);
-    const admin = new Client({ connectionString: URL_APP });
-    await admin.connect();
-    await admin.query(`drop database if exists "${nomBase}" with (force)`);
-    await admin.query(`create database "${nomBase}"`);
-    await admin.end();
-
-    pool = new Pool({ connectionString: urlTest, max: 12 });
-    db = drizzle({ client: pool, schema, casing: "snake_case" });
-    await migrate(db, { migrationsFolder: "drizzle" });
+    ({ db, pool } = await creerBaseDeTest(URL_APP!, "commandes"));
 
     const [pA, pB] = await db
       .insert(schema.pressings)
       .values([{ nom: "Pressing A" }, { nom: "Pressing B" }])
       .returning({ id: schema.pressings.id });
 
-    const personne = async (pressingId: string, role: Acteur["role"], tel: string): Promise<Acteur> => {
-      const [u] = await db
-        .insert(schema.utilisateurs)
-        .values({ pressingId, nom: `${role} ${tel}`, telephone: `+22901${tel}`, email: `${tel}@test.invalid`, role })
-        .returning({ id: schema.utilisateurs.id });
-      return { id: u.id, role, pressingId };
-    };
+    const personne = (pressingId: string, role: Acteur["role"], tel: string) => creerPersonne(db, pressingId, role, tel);
     partA1 = await personne(pA.id, "partenaire", "00000001");
     partA2 = await personne(pA.id, "partenaire", "00000002");
     blanchA = await personne(pA.id, "blanchisseur", "00000003");
