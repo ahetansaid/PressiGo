@@ -8,6 +8,7 @@ import { exigerUtilisateur } from "@/lib/dal";
 import { listerCommandes, STATUTS_PAR_VUE, type ResumeCommande, type VueCommande } from "@/lib/services/lectures-partenaire";
 
 export const metadata: Metadata = { title: "Mes commandes" };
+export const instant = false; // session vérifiée à chaque navigation : voir ./layout.tsx
 
 const VUES: { cle: VueCommande; libelle: string }[] = [
   { cle: "en_cours", libelle: "En cours" },

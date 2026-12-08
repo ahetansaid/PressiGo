@@ -5,6 +5,7 @@ import { listerClients } from "@/lib/services/lectures-partenaire";
 import { CarnetClients } from "./carnet-clients";
 
 export const metadata: Metadata = { title: "Mes clients" };
+export const instant = false; // session vérifiée à chaque navigation : voir ../layout.tsx
 
 export default async function MesClients() {
   const u = await exigerUtilisateur(["partenaire"]);

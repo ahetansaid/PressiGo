@@ -6,6 +6,7 @@ import { catalogueActif, delaiStandardHeures, listerClients } from "@/lib/servic
 import { AssistantCommande } from "./assistant-commande";
 
 export const metadata: Metadata = { title: "Nouvelle commande" };
+export const instant = false; // session vérifiée à chaque navigation : voir ../layout.tsx
 
 export default async function NouvelleCommande() {
   const u = await exigerUtilisateur(["partenaire"]);

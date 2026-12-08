@@ -12,6 +12,7 @@ import { lireCommande, type DetailCommande } from "@/lib/services/lectures-parte
 import { ActionsCommande } from "./actions-commande";
 
 export const metadata: Metadata = { title: "Détail de la commande" };
+export const instant = false; // session vérifiée à chaque navigation : voir ../../layout.tsx
 
 export default function PageCommande({ params, searchParams }: PageProps<"/partenaire/commandes/[id]">) {
   return <Detail params={params} searchParams={searchParams} />;
