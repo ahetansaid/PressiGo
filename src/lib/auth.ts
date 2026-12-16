@@ -19,7 +19,9 @@ import { proxysDeConfiance } from "./acces-auth";
  */
 export const auth = betterAuth({
   appName: "PressiGo",
-  baseURL: process.env.BETTER_AUTH_URL,
+  // Préproduction Vercel : sans BETTER_AUTH_URL, l'adresse propre à chaque déploiement
+  // (VERCEL_URL est fixée par la plateforme, jamais lue dans la requête). En production : toujours explicite.
+  baseURL: process.env.BETTER_AUTH_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined),
   secret: process.env.BETTER_AUTH_SECRET,
 
   database: drizzleAdapter(db, {
