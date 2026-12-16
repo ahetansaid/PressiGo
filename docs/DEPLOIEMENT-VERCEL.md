@@ -7,41 +7,77 @@ l'audit de sécurité N2 (ADR-001, étape 6) n'est pas fait, aucune donnée rée
 
 | Élément | Service | Réglage |
 |---|---|---|
-| Application Next.js | Vercel, région `fra1` (Francfort) | `vercel.json` |
-| Base PostgreSQL | Neon, région AWS `eu-central-1` (Francfort) | même zone que les fonctions : latence minimale |
-| Photos d'incident | Vercel Blob, store **privé** | servies uniquement par `/api/photos/incidents/[id]` |
-| Accès | Déploiements *preview* | protégés par l'authentification Vercel (membres de l'équipe) |
+| Application Next.js | Vercel, projet `pressigo`, région `fra1` (Francfort) | `vercel.json` |
+| Base PostgreSQL | Neon via l'intégration Vercel, ressource `pressigo-preprod`, région `fra1` (AWS `eu-central-1`) | même zone que les fonctions |
+| Photos d'incident | Vercel Blob, store `pressigo-photos`, **privé**, région `fra1` | servies uniquement par `/api/photos/incidents/[id]` ; l'URL Blob directe répond 403 |
+| Accès | Déploiements *preview* uniquement | protégés par l'authentification Vercel (membres de l'équipe) |
+
+Base, store et secret ne sont reliés qu'à l'environnement **Preview** : un déploiement de production
+échoue au build (`DATABASE_URL manquante`), ce qui empêche toute mise en ligne publique par erreur.
 
 ## Variables d'environnement (projet Vercel, environnement Preview)
 
 | Variable | Valeur |
 |---|---|
-| `DATABASE_URL` | adresse Neon **avec** `-pooler`, `sslmode=require` |
-| `BETTER_AUTH_SECRET` | secret propre à cet environnement, généré pour lui |
+| `DATABASE_URL` | posée par l'intégration Neon : adresse **avec** `-pooler`, `sslmode=require` |
+| `DATABASE_URL_UNPOOLED` | posée par l'intégration : adresse directe, pour migrations et seed depuis le poste |
+| `BETTER_AUTH_SECRET` | secret propre à cet environnement, marqué *Sensitive* |
 | `BETTER_AUTH_URL` | ne pas définir en preview (adresse du déploiement, via `VERCEL_URL`) |
-| `BLOB_READ_WRITE_TOKEN` | ajouté par Vercel en reliant le store Blob |
+| `BLOB_READ_WRITE_TOKEN` | posée par Vercel en reliant le store Blob |
 | `TRUSTED_PROXIES` | ne pas définir : Vercel réécrit `X-Forwarded-For` avec la seule IP du visiteur |
 
-## Première mise en place
+L'intégration Neon ajoute d'autres variables (`PG*`, `POSTGRES_*`, `NEON_*`, `AWS_*`) que l'application n'utilise pas.
 
-1. Créer la base Neon (région `eu-central-1`) et noter les deux adresses : directe et `-pooler`.
-2. Depuis le poste, avec l'adresse **directe** :
-   ```
-   $env:DATABASE_URL = "<adresse directe Neon>"; npm run db:migrate
-   $env:DATABASE_URL = "<adresse directe Neon>"; npm run db:seed   # mot de passe de démo affiché une fois
-   ```
-3. `vercel link`, puis définir les variables ci-dessus pour l'environnement *Preview*.
-4. Créer un store Blob **privé** et le relier au projet.
-5. `vercel deploy` (sans `--prod`) : l'URL obtenue est protégée par l'authentification Vercel.
+## Pièges rencontrés
+
+- **`vercel deploy` n'applique pas `.gitignore`.** Le fichier `.vercelignore` exclut `.env` (secrets
+  locaux, et `BETTER_AUTH_URL=localhost` qui casserait la connexion), `stockage/` (photos locales) et `.claude/`.
+  Ne jamais le supprimer.
+- **Sans `--target preview`, le CLI déploie en production** sur ce projet. Toujours passer la cible.
+- **Ne pas laisser le CLI écrire les variables dans `.env.local`** (`--no-env-pull` à l'installation,
+  `vercel env pull` vers un fichier hors du projet) : `.env.local` l'emporte sur `.env` et le dev local
+  partirait sur Neon.
+- `vercel link` et `vercel blob create-store` ajoutent `.env*` à la fin de `.gitignore`, ce qui ré-ignore
+  `.env.example` : retirer cette ligne.
+- `vercel curl` crée de lui-même un secret *Protection Bypass for Automation* sur le projet : le révoquer
+  après usage (voir « Vérifier »).
+
+## Première mise en place (faite le 16/12/2026)
+
+```
+vercel project add pressigo
+vercel link --yes --project pressigo
+vercel integration add neon --name pressigo-preprod -m region=fra1 -m auth=false --plan free_v3 -e preview --no-env-pull
+vercel env pull <fichier hors projet> --environment preview     # pour récupérer DATABASE_URL_UNPOOLED
+$env:DATABASE_URL = "<DATABASE_URL_UNPOOLED>"; npx drizzle-kit migrate
+$env:DATABASE_URL = "<DATABASE_URL_UNPOOLED>"; npx tsx scripts/seed.ts   # mot de passe de démo affiché une fois
+vercel blob create-store pressigo-photos --access private --region fra1 --yes --environment preview
+# secret généré et passé par stdin, jamais en argument :
+node -e "process.stdout.write(require('crypto').randomBytes(32).toString('base64url'))" | vercel env add BETTER_AUTH_SECRET preview --sensitive --yes
+vercel deploy --target preview
+```
+
+Supprimer ensuite le fichier tiré par `vercel env pull`.
 
 ## Chaque mise à jour
 
-1. Tests, tsc et lint au vert ; migrations appliquées sur Neon si le schéma a changé (étape 2).
-2. `vercel deploy`.
-3. Vérifier : connexion, une commande de bout en bout, une photo d'incident, les en-têtes de sécurité.
+1. Tests, tsc et lint au vert ; si le schéma a changé, migrations sur Neon avec `DATABASE_URL_UNPOOLED`.
+2. `vercel deploy --target preview`.
+3. Vérifier (ci-dessous).
+
+## Vérifier
+
+- Accès anonyme à l'URL : `302` vers `vercel.com/sso-api` (protection active).
+- Connexion, une commande de bout en bout, une photo d'incident (200 pour l'atelier et le partenaire
+  propriétaire, 404 pour un autre partenaire et sans session), en-têtes de sécurité.
+- Pour tester hors navigateur connecté à Vercel, un secret de contournement est nécessaire : le révoquer ensuite
+  ```
+  echo '{"revoke":{"secret":"<secret>","regenerate":false}}' | vercel api /v1/projects/<projectId>/protection-bypass -X PATCH --input -
+  ```
 
 ## Avant toute ouverture au public
 
 - Audit N2 complet (SEC-003 à SEC-006, blocage de compte, EXIF côté serveur).
 - Comptes de démonstration supprimés, vrais comptes créés par l'administrateur.
-- Domaine définitif, `BETTER_AUTH_URL` explicite, sauvegardes Neon vérifiées (restauration testée).
+- Domaine définitif, `BETTER_AUTH_URL` explicite, variables posées pour *Production*,
+  sauvegardes Neon vérifiées (restauration testée).

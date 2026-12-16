@@ -1,0 +1,14 @@
+# Fichiers exclus de `vercel deploy` (le CLI n'applique PAS .gitignore).
+# Secrets locaux : les variables viennent du projet Vercel, jamais d'un fichier.
+.env
+.env.*
+!.env.example
+# Photos d'incident du poste de développement (données réelles possibles)
+stockage
+# Outillage local
+.claude
+.playwright-cli
+.vscode
+docker-compose.yml
+tsconfig.tsbuildinfo
+coverage
