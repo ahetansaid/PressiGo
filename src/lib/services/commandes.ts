@@ -16,6 +16,7 @@ import * as schema from "@/db/schema";
 import { appliquer, ETAPES, type Acteur, type Action, type EtatCommande } from "@/domain/commande/machine";
 import { formaterNumero, preparerClient, preparerCommande, saisieCommandeSchema } from "@/domain/commande/prise";
 import { INTROUVABLE, journaliser, refus, type BaseDeDonnees, type Refus } from "./base";
+import { notifier } from "./notifications";
 
 const identifiant = z.uuid();
 
@@ -283,6 +284,32 @@ export async function transitionner(
           };
         }),
       );
+    }
+
+    // le partenaire est prévenu des deux moments qui l'attendent : la prise en charge et « prête »
+    const lien = `/partenaire/commandes/${cmd.id}`;
+    if (demande.type === "receptionner") {
+      const n = piecesAttendues.length;
+      const ecarts = r.evenement.ecarts;
+      await notifier(tx, {
+        pressingId: acteur.pressingId,
+        destinataireId: cmd.partenaireId,
+        type: "commande",
+        titre: `${cmd.numero} prise en charge`,
+        corps: `${n} article${n > 1 ? "s" : ""} reçu${n > 1 ? "s" : ""} et vérifié${n > 1 ? "s" : ""} au pressing${
+          ecarts ? `, dont ${ecarts} avec un écart signalé : consultez le détail` : ""
+        }.`,
+        lien,
+      });
+    } else if (r.etat.statut === "prete" && cmd.statut !== "prete") {
+      await notifier(tx, {
+        pressingId: acteur.pressingId,
+        destinataireId: cmd.partenaireId,
+        type: "commande",
+        titre: `${cmd.numero} est prête`,
+        corps: "La commande est rangée et vous attend au pressing.",
+        lien,
+      });
     }
 
     await journaliser(tx, acteur, `commande.${demande.type}`, "commande", cmd.id, {

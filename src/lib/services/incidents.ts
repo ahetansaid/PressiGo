@@ -25,6 +25,7 @@ import {
 } from "@/domain/incident";
 import type { Stockage } from "@/lib/stockage";
 import { INTROUVABLE, journaliser, refus, type BaseDeDonnees, type Executeur, type Refus } from "./base";
+import { notifier } from "./notifications";
 
 export async function declarerIncident(
   db: BaseDeDonnees,
@@ -105,8 +106,8 @@ export async function declarerIncident(
       })
       .returning({ id: schema.incidents.id });
 
-    // le partenaire est prévenu tout de suite (affichage des notifications : étape 5)
-    await tx.insert(schema.notifications).values({
+    // le partenaire est prévenu tout de suite
+    await notifier(tx, {
       pressingId: acteur.pressingId,
       destinataireId: cmd.partenaireId,
       type: "incident",

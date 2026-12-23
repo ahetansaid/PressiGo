@@ -10,7 +10,9 @@ import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { jourLocal } from "@/domain/dates";
 import { acteurDe, lireUtilisateur } from "@/lib/dal";
+import { formaterFCFA } from "@/domain/montants";
 import { creerClient, creerCommande, transitionner, type ClientCree } from "@/lib/services/commandes";
+import { declarerPaiement } from "@/lib/services/paiements";
 
 const SESSION_EXPIREE = "Votre session a expiré. Reconnectez-vous puis recommencez.";
 
@@ -62,6 +64,31 @@ export async function enregistrerCommande(_precedent: EtatCommande, fd: FormData
   revalidatePath("/partenaire");
   // hors de tout try/catch : redirect() interrompt l'action par une exception contrôlée
   redirect(`/partenaire/commandes/${r.id}?transmise=1`);
+}
+
+/* ---------- paiements au pressing ---------- */
+
+export type EtatPaiementSaisi =
+  | { ok: true; message: string }
+  | { ok: false; message: string; champ?: string; valeurs: { montant: string; mode: string; reference: string } }
+  | null;
+
+export async function declarerMonPaiement(_precedent: EtatPaiementSaisi, fd: FormData): Promise<EtatPaiementSaisi> {
+  const valeurs = {
+    montant: String(fd.get("montant") ?? ""),
+    mode: String(fd.get("mode") ?? ""),
+    reference: String(fd.get("reference") ?? ""),
+  };
+  const acteur = await partenaireConnecte();
+  if (!acteur) return { ok: false, message: SESSION_EXPIREE, valeurs };
+
+  const r = await declarerPaiement(db, acteur, valeurs);
+  if (!r.ok) return { ok: false, message: r.message, champ: r.champ, valeurs };
+  revalidatePath("/partenaire/solde");
+  return {
+    ok: true,
+    message: `Paiement de ${formaterFCFA(r.montant)} déclaré. Votre solde baissera dès que le gestionnaire l'aura confirmé.`,
+  };
 }
 
 /* ---------- récupération, remise, annulation ---------- */

@@ -11,9 +11,9 @@ import { z } from "zod";
 import * as schema from "@/db/schema";
 import { FUSEAU } from "@/domain/dates";
 import type { Etape, StatutCommande, Verdict } from "@/domain/commande/machine";
-import type { BaseDeDonnees } from "./base";
+import { colonneExterieure, type BaseDeDonnees } from "./base";
 
-const nbPieces = sql<number>`(select count(*)::int from ${schema.pieces} where ${schema.pieces.commandeId} = ${schema.commandes.id})`;
+const nbPieces = sql<number>`(select count(*)::int from ${schema.pieces} where ${schema.pieces.commandeId} = ${colonneExterieure(schema.commandes.id)})`;
 
 /* ---------- tableau ---------- */
 
@@ -42,8 +42,8 @@ export async function tableauAtelier(db: BaseDeDonnees, pressingId: string): Pro
       partenaire: partenaire.nom,
       articles: nbPieces,
       reportee: sql<boolean>`coalesce((select ${schema.evenementsCommande.action} = 'reporter' from ${schema.evenementsCommande}
-        where ${schema.evenementsCommande.commandeId} = ${schema.commandes.id} order by ${schema.evenementsCommande.id} desc limit 1), false)`,
-      incidentsOuverts: sql<number>`(select count(*)::int from ${schema.incidents} where ${schema.incidents.commandeId} = ${schema.commandes.id}
+        where ${schema.evenementsCommande.commandeId} = ${colonneExterieure(schema.commandes.id)} order by ${schema.evenementsCommande.id} desc limit 1), false)`,
+      incidentsOuverts: sql<number>`(select count(*)::int from ${schema.incidents} where ${schema.incidents.commandeId} = ${colonneExterieure(schema.commandes.id)}
         and ${schema.incidents.statut} in ('declare', 'en_traitement'))`,
     })
     .from(schema.commandes)

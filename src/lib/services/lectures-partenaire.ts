@@ -8,7 +8,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import * as schema from "@/db/schema";
 import type { Etape, StatutCommande } from "@/domain/commande/machine";
-import type { BaseDeDonnees } from "./base";
+import { colonneExterieure, type BaseDeDonnees } from "./base";
 
 export type Proprietaire = { id: string; pressingId: string };
 
@@ -42,7 +42,7 @@ export async function listerCommandes(db: BaseDeDonnees, p: Proprietaire): Promi
       montantClient: schema.commandes.montantClient,
       client: schema.clients.nom,
       quartier: schema.clients.quartier,
-      articles: sql<number>`(select count(*)::int from ${schema.pieces} where ${schema.pieces.commandeId} = ${schema.commandes.id})`,
+      articles: sql<number>`(select count(*)::int from ${schema.pieces} where ${schema.pieces.commandeId} = ${colonneExterieure(schema.commandes.id)})`,
     })
     .from(schema.commandes)
     .innerJoin(schema.clients, eq(schema.clients.id, schema.commandes.clientId))
@@ -181,7 +181,7 @@ export async function listerClients(db: BaseDeDonnees, p: Proprietaire): Promise
       nom: schema.clients.nom,
       telephone: schema.clients.telephone,
       quartier: schema.clients.quartier,
-      commandes: sql<number>`(select count(*)::int from ${schema.commandes} where ${schema.commandes.clientId} = ${schema.clients.id})`,
+      commandes: sql<number>`(select count(*)::int from ${schema.commandes} where ${schema.commandes.clientId} = ${colonneExterieure(schema.clients.id)})`,
     })
     .from(schema.clients)
     .where(and(eq(schema.clients.pressingId, p.pressingId), eq(schema.clients.partenaireId, p.id)))

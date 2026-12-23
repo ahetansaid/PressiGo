@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { BasculeTheme } from "../bascule-theme";
 import { Logo } from "../logo";
 import { BoutonDeconnexion } from "./bouton-deconnexion";
+import { Cloche } from "./notifications";
 import { exigerUtilisateur } from "@/lib/dal";
 import { LIBELLE_ROLE } from "@/domain/roles";
 import type { Role } from "@/domain/commande/machine";
@@ -32,6 +33,10 @@ export function Espace({
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 rounded-full bg-surface/80 py-1.5 pr-1.5 pl-4 shadow-fusion ring-1 ring-trait backdrop-blur-xl">
           <Logo />
           <div className="flex items-center gap-1">
+            {/* lit la session : sous Suspense, rien n'est affiché tant qu'elle n'est pas vérifiée */}
+            <Suspense fallback={null}>
+              <Cloche />
+            </Suspense>
             <BasculeTheme />
             <BoutonDeconnexion />
           </div>
