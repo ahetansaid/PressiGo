@@ -1,7 +1,9 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Icone } from "../icone";
 import { LIBELLE_ETAPE } from "../partenaire/etat-commande";
 import { formaterHorodatage } from "@/domain/dates";
+import { formaterFCFA } from "@/domain/montants";
 import { LIBELLE_STATUT_INCIDENT, LIBELLE_TYPE_INCIDENT, type StatutIncident } from "@/domain/incident";
 import type { ResumeIncident } from "@/lib/services/incidents";
 
@@ -12,8 +14,21 @@ const TEINTE_STATUT: Record<StatutIncident, string> = {
   indemnise: "bg-ok-fond text-ok",
 };
 
-/** Liste d'incidents ; `lienCommande` : préfixe vers la fiche de la commande (atelier). */
-export function ListeIncidents({ incidents, lienCommande }: { incidents: ResumeIncident[]; lienCommande?: string }) {
+/**
+ * Liste d'incidents ; `lienCommande` : préfixe vers la fiche de la commande (atelier) ;
+ * `avecPartenaire` : affiche le partenaire (gestion) ; `actions` : zone d'action par incident.
+ */
+export function ListeIncidents({
+  incidents,
+  lienCommande,
+  avecPartenaire = false,
+  actions,
+}: {
+  incidents: ResumeIncident[];
+  lienCommande?: string;
+  avecPartenaire?: boolean;
+  actions?: (i: ResumeIncident) => ReactNode;
+}) {
   return (
     <ul className="grid gap-3">
       {incidents.map((i) => (
@@ -40,12 +55,30 @@ export function ListeIncidents({ incidents, lienCommande }: { incidents: ResumeI
             )}
             {" · "}
             {i.article ? `${i.article} (${i.etiquette})` : "toute la commande"}
+            {avecPartenaire ? ` · ${i.partenaire}` : ""}
             {" · constaté "}
             {i.etapeConstat ? `au ${LIBELLE_ETAPE[i.etapeConstat].toLowerCase()}` : "après le rangement"}
           </p>
           <p className="text-sm text-encre-2">
             Signalé par {i.declarePar} · <time dateTime={i.creeLe.toISOString()}>{formaterHorodatage(i.creeLe)}</time>
           </p>
+          {i.noteTraitement || i.montantIndemnisation !== null ? (
+            <div className="mt-3 rounded-xl bg-surface px-3 py-2 ring-1 ring-trait">
+              <p className="text-sm font-medium">
+                Réponse du pressing
+                {i.resoluLe ? (
+                  <>
+                    {" · "}
+                    <time dateTime={i.resoluLe.toISOString()} className="font-normal text-encre-2">
+                      {formaterHorodatage(i.resoluLe)}
+                    </time>
+                  </>
+                ) : null}
+              </p>
+              {i.montantIndemnisation !== null ? <p className="font-mono">Indemnisation : {formaterFCFA(i.montantIndemnisation)}</p> : null}
+              {i.noteTraitement ? <p>{i.noteTraitement}</p> : null}
+            </div>
+          ) : null}
           {i.photo ? (
             <a
               href={`/api/photos/incidents/${i.id}`}
@@ -57,6 +90,7 @@ export function ListeIncidents({ incidents, lienCommande }: { incidents: ResumeI
               Voir la photo <span className="sr-only">de l&apos;incident {i.numero} (nouvel onglet)</span>
             </a>
           ) : null}
+          {actions ? <div className="mt-3">{actions(i)}</div> : null}
         </li>
       ))}
     </ul>

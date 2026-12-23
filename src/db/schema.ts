@@ -320,8 +320,21 @@ export const incidents = pgTable(
     declarePar: uuid().notNull().references(() => utilisateurs.id),
     creeLe: cree(),
     resoluLe: timestamp({ withTimezone: true }),
+    /** dernière décision du gestionnaire, transmise au partenaire */
+    noteTraitement: text(),
+    traitePar: uuid().references(() => utilisateurs.id),
   },
-  (t) => [uniqueIndex("incidents_numero_par_pressing").on(t.pressingId, t.numero), index("incidents_ouverts").on(t.pressingId, t.statut)],
+  (t) => [
+    uniqueIndex("incidents_numero_par_pressing").on(t.pressingId, t.numero),
+    index("incidents_ouverts").on(t.pressingId, t.statut),
+    // une indemnisation porte toujours un montant, et seulement elle
+    check(
+      "incidents_indemnisation_coherente",
+      sql`(${t.statut} = 'indemnise') = (${t.montantIndemnisation} IS NOT NULL) AND coalesce(${t.montantIndemnisation}, 1) > 0`,
+    ),
+    // un incident clos (résolu ou indemnisé) a une date de clôture, et seulement lui
+    check("incidents_cloture_coherente", sql`(${t.statut} IN ('resolu', 'indemnise')) = (${t.resoluLe} IS NOT NULL)`),
+  ],
 );
 
 /* ---------- finances (déclaratif, aucun encaissement) ---------- */

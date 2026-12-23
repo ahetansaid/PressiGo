@@ -29,6 +29,31 @@ export function formaterHorodatage(instant: Date): string {
   return `${jour} à ${heure}`;
 }
 
+/** Le Bénin est à UTC+1 toute l'année : pas de changement d'heure à gérer. */
+const DECALAGE = "+01:00";
+
+/** Instant de minuit (heure du Bénin) au début d'un jour calendaire. */
+export function debutJourLocal(jour: string): Date {
+  return new Date(`${jour}T00:00:00${DECALAGE}`);
+}
+
+/** Vrai pour une date calendaire AAAA-MM-JJ qui existe (refuse 2026-02-30). */
+export function estJourValide(jour: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(jour)) return false;
+  const d = new Date(`${jour}T12:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === jour;
+}
+
+/** Nombre de jours de `du` à `au` (0 si identiques, négatif si `au` précède `du`). */
+export function joursEntre(du: string, au: string): number {
+  return Math.round((Date.parse(`${au}T00:00:00Z`) - Date.parse(`${du}T00:00:00Z`)) / 86_400_000);
+}
+
+/** « 9 déc. 2026 » */
+export function formaterJourLong(jour: string): string {
+  return new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }).format(new Date(`${jour}T12:00:00Z`));
+}
+
 /** Jours de retard d'une date promise par rapport à aujourd'hui (0 si à l'heure). */
 export function joursDeRetard(datePromise: string, aujourdHui: string): number {
   const ecart = (Date.parse(`${aujourdHui}T00:00:00Z`) - Date.parse(`${datePromise}T00:00:00Z`)) / 86_400_000;

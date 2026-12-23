@@ -1,6 +1,6 @@
 import { NavigationEspace } from "../espace/navigation-espace";
 
-/** Menu gestionnaire (les écrans de l'étape 5b s'ajouteront ici). */
+/** Menu gestionnaire. */
 export function NavigationGestion() {
   return (
     <NavigationEspace
@@ -9,6 +9,8 @@ export function NavigationGestion() {
         { href: "/gestion", libelle: "Accueil", icone: "graphique", exact: true },
         { href: "/gestion/paiements", libelle: "Paiements", icone: "portefeuille" },
         { href: "/gestion/partenaires", libelle: "Partenaires", icone: "groupe" },
+        { href: "/gestion/incidents", libelle: "Incidents", icone: "alerte" },
+        { href: "/gestion/finances", libelle: "Finances", icone: "journal" },
       ]}
     />
   );

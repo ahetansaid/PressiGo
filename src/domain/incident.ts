@@ -5,6 +5,7 @@
  */
 import { z } from "zod";
 import type { StatutCommande } from "./commande/machine";
+import { champMontant } from "./finances";
 
 export const TYPES_INCIDENT = ["endommage", "tache", "perdu", "ecart"] as const;
 export type TypeIncident = (typeof TYPES_INCIDENT)[number];
@@ -25,6 +26,54 @@ export const LIBELLE_STATUT_INCIDENT: Record<StatutIncident, string> = {
   resolu: "Résolu",
   indemnise: "Indemnisé",
 };
+
+/**
+ * Suivi par le gestionnaire. Résolu et indemnisé sont définitifs : un incident clos ne se rouvre
+ * pas (on en déclare un nouveau), pour que la trace remise au partenaire ne change plus.
+ */
+export const TRANSITIONS_INCIDENT: Record<StatutIncident, readonly StatutIncident[]> = {
+  declare: ["en_traitement", "resolu", "indemnise"],
+  en_traitement: ["resolu", "indemnise"],
+  resolu: [],
+  indemnise: [],
+};
+export const STATUTS_INCIDENT_OUVERTS: readonly StatutIncident[] = ["declare", "en_traitement"];
+export const estIncidentOuvert = (s: StatutIncident) => STATUTS_INCIDENT_OUVERTS.includes(s);
+
+/** Ce que le bouton propose, du point de vue de celui qui agit. */
+export const LIBELLE_ACTION_INCIDENT: Record<Exclude<StatutIncident, "declare">, string> = {
+  en_traitement: "Prendre en charge",
+  resolu: "Marquer résolu",
+  indemnise: "Indemniser",
+};
+
+export const MONTANT_MAX_INDEMNISATION = 5_000_000;
+
+const note = (obligatoire: string | null) =>
+  z
+    .string()
+    .trim()
+    .max(500, { error: "Note trop longue (500 caractères au plus)." })
+    .optional()
+    .transform((s) => (s ? s : null))
+    .refine((s) => obligatoire === null || (s !== null && s.length >= 3), { error: obligatoire ?? "" });
+
+const montantIndemnisation = champMontant("Indiquez le montant de l'indemnisation, en francs.", MONTANT_MAX_INDEMNISATION);
+
+export const traitementIncidentSchema = z.discriminatedUnion(
+  "statut",
+  [
+    z.object({ statut: z.literal("en_traitement"), note: note(null) }),
+    z.object({ statut: z.literal("resolu"), note: note("Expliquez au partenaire comment l'incident a été réglé.") }),
+    z.object({
+      statut: z.literal("indemnise"),
+      note: note("Expliquez au partenaire ce qui est indemnisé et comment."),
+      montant: montantIndemnisation,
+    }),
+  ],
+  { error: "Choisissez la suite à donner à l'incident." },
+);
+export type TraitementIncident = z.infer<typeof traitementIncidentSchema>;
 
 /** Avant la réception, les articles sont chez le partenaire ; après la récupération, aussi. */
 export const STATUTS_DECLARABLES: readonly StatutCommande[] = ["en_traitement", "prete"];

@@ -248,7 +248,7 @@ export type CompteDuPartenaire = {
 };
 
 /** Le compte d'un partenaire, vu par lui-même (ou par le gestionnaire du même pressing). */
-export async function compteDuPartenaire(db: BaseDeDonnees, pressingId: string, partenaireId: string): Promise<CompteDuPartenaire> {
+export async function compteDuPartenaire(db: Executeur, pressingId: string, partenaireId: string): Promise<CompteDuPartenaire> {
   const [dues, paiements, [pressing]] = await Promise.all([
     commandesDues(db, pressingId, partenaireId),
     db
@@ -390,4 +390,68 @@ export async function comptesPartenaires(db: BaseDeDonnees, pressingId: string):
     })
     .sort((a, b) => b.solde - a.solde);
   return { seuil, comptes };
+}
+
+/* ---------- rappel de solde (gestionnaire) ---------- */
+
+/** Un rappel par partenaire et par 24 h au plus : au-delà, c'est du harcèlement, pas un rappel. */
+export const DELAI_ENTRE_RAPPELS_HEURES = 24;
+export const PARTENAIRE_INTROUVABLE = "Partenaire introuvable.";
+
+/**
+ * Envoie au partenaire une notification « rappel de solde » (document projet §7).
+ * Refusé si le partenaire ne doit rien, ou s'il a déjà reçu un rappel dans les dernières 24 h.
+ * Le verrou du compte empêche deux rappels simultanés (double clic, deux gestionnaires).
+ */
+export async function envoyerRappelSolde(
+  db: BaseDeDonnees,
+  acteur: Acteur,
+  partenaireId: string,
+  maintenant: Date = new Date(),
+): Promise<{ ok: true; partenaire: string; solde: number } | Refus> {
+  if (acteur.role !== "gestionnaire") return refus("Les rappels de solde sont envoyés par le gestionnaire.");
+  if (!z.uuid().safeParse(partenaireId).success) return refus(PARTENAIRE_INTROUVABLE);
+
+  return db.transaction(async (tx) => {
+    const [p] = await tx
+      .select({ id: schema.utilisateurs.id, nom: schema.utilisateurs.nom, actif: schema.utilisateurs.actif })
+      .from(schema.utilisateurs)
+      .where(and(eq(schema.utilisateurs.id, partenaireId), eq(schema.utilisateurs.pressingId, acteur.pressingId), eq(schema.utilisateurs.role, "partenaire")))
+      .limit(1);
+    if (!p) return refus(PARTENAIRE_INTROUVABLE);
+    if (!p.actif) return refus(`Le compte de ${p.nom} est désactivé : il ne verrait pas le rappel.`);
+
+    await verrouillerCompte(tx, p.id);
+    const depuis = new Date(maintenant.getTime() - DELAI_ENTRE_RAPPELS_HEURES * 3_600_000);
+    const [recent] = await tx
+      .select({ creeLe: schema.notifications.creeLe })
+      .from(schema.notifications)
+      .where(
+        and(
+          eq(schema.notifications.destinataireId, p.id),
+          eq(schema.notifications.pressingId, acteur.pressingId),
+          eq(schema.notifications.type, "rappel_solde"),
+          sql`${schema.notifications.creeLe} > ${depuis}`,
+        ),
+      )
+      .limit(1);
+    if (recent) return refus(`${p.nom} a déjà reçu un rappel ces dernières 24 heures. Vous pourrez en renvoyer un demain.`);
+
+    const compte = await compteDuPartenaire(tx, acteur.pressingId, p.id);
+    if (compte.solde <= 0) return refus(`${p.nom} ne doit rien au pressing : aucun rappel à envoyer.`);
+
+    await notifier(tx, {
+      pressingId: acteur.pressingId,
+      destinataireId: p.id,
+      type: "rappel_solde",
+      titre: `Rappel : ${formaterFCFA(compte.solde)} à régler au pressing`,
+      corps:
+        compte.enAttente > 0
+          ? `Votre solde est de ${formaterFCFA(compte.solde)}. ${formaterFCFA(compte.enAttente)} déjà déclarés attendent la confirmation du pressing.`
+          : `Votre solde est de ${formaterFCFA(compte.solde)} pour les commandes récupérées. Merci de le régler et de déclarer votre paiement.`,
+      lien: "/partenaire/solde",
+    });
+    await journaliser(tx, acteur, "solde.rappeler", "utilisateur", p.id, { solde: compte.solde });
+    return { ok: true as const, partenaire: p.nom, solde: compte.solde };
+  });
 }

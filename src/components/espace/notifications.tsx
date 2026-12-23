@@ -8,7 +8,7 @@ import type { Role } from "@/domain/commande/machine";
 import { Icone, type NomIcone } from "../icone";
 import { BoutonToutLire } from "./bouton-tout-lire";
 
-const ICONE: Record<string, NomIcone> = { commande: "sac", incident: "alerte", paiement: "portefeuille" };
+const ICONE: Record<string, NomIcone> = { commande: "sac", incident: "alerte", paiement: "portefeuille", rappel_solde: "portefeuille" };
 
 /** Cloche de l'en-tête : nombre de notifications non lues, lien vers la page de l'espace. */
 export async function Cloche() {

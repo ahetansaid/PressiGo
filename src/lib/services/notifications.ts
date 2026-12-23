@@ -7,7 +7,7 @@ import * as schema from "@/db/schema";
 import type { Acteur, Role } from "@/domain/commande/machine";
 import type { BaseDeDonnees, Executeur } from "./base";
 
-export type TypeNotification = "commande" | "incident" | "paiement";
+export type TypeNotification = "commande" | "incident" | "paiement" | "rappel_solde";
 
 export type NouvelleNotification = {
   pressingId: string;

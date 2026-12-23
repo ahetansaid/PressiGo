@@ -5,6 +5,7 @@
  */
 import { z } from "zod";
 import type { StatutCommande } from "./commande/machine";
+import { champMontant } from "./finances";
 
 export const MODES_PAIEMENT = ["especes", "mobile_money", "autre"] as const;
 export type ModePaiement = (typeof MODES_PAIEMENT)[number];
@@ -30,25 +31,7 @@ export const MONTANT_MAX_PAIEMENT = 10_000_000;
 /** Au-delà, le partenaire attend que le pressing traite ses déclarations précédentes. */
 export const MAX_PAIEMENTS_EN_ATTENTE = 10;
 
-/** « 15 000 », « 15000 F », « 15.000 » → 15000 ; tout le reste est refusé. */
-const montantSaisi = z
-  .string()
-  .trim()
-  .min(1, { error: "Indiquez le montant versé, en francs." })
-  .transform((s) => s.replace(/[\s  .]/g, "").replace(/f(cfa)?$/i, ""))
-  .pipe(
-    z
-      .string()
-      .regex(/^\d+$/, { error: "Indiquez le montant en chiffres, sans centimes. Exemple : 15000." })
-      .transform(Number)
-      .pipe(
-        z
-          .number()
-          .int()
-          .min(1, { error: "Le montant doit être supérieur à zéro." })
-          .max(MONTANT_MAX_PAIEMENT, { error: "Montant trop élevé : vérifiez le nombre de zéros." }),
-      ),
-  );
+const montantSaisi = champMontant("Indiquez le montant versé, en francs.", MONTANT_MAX_PAIEMENT);
 
 export const saisiePaiementSchema = z.object({
   montant: montantSaisi,

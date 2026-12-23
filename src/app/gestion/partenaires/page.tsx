@@ -6,6 +6,7 @@ import { formaterHorodatage } from "@/domain/dates";
 import { formaterFCFA } from "@/domain/montants";
 import { exigerUtilisateur } from "@/lib/dal";
 import { comptesPartenaires } from "@/lib/services/paiements";
+import { BoutonRappel } from "./bouton-rappel";
 
 export const metadata: Metadata = { title: "Comptes partenaires" };
 export const instant = false; // session vérifiée à chaque navigation : voir ../layout.tsx
@@ -93,6 +94,7 @@ async function Comptes() {
                   <td className="px-3 py-3 text-right font-mono">{c.enAttente > 0 ? formaterFCFA(c.enAttente) : "—"}</td>
                   <td className="px-5 py-3">
                     <EtatSituation situation={c.situation} />
+                    {c.solde > 0 && c.actif ? <BoutonRappel partenaireId={c.id} nom={c.nom} /> : null}
                   </td>
                 </tr>
               ))}

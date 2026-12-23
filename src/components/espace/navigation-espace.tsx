@@ -21,6 +21,8 @@ function estActif(l: LienEspace, chemin: string): boolean {
 }
 
 const COLONNES: Record<number, string> = { 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4", 5: "grid-cols-5" };
+/** Sur téléphone, cinq onglets tiennent dans 360 px seulement avec un libellé plus petit. */
+const TAILLE_LIBELLE: Record<number, string> = { 5: "text-xs tracking-tight" };
 
 /** Menu d'un espace : barre basse sur téléphone (pouce), rangée d'onglets à partir de la tablette. */
 export function NavigationEspace({ libelle, liens }: { libelle: string; liens: LienEspace[] }) {
@@ -38,7 +40,7 @@ export function NavigationEspace({ libelle, liens }: { libelle: string; liens: L
               <Link
                 href={l.href}
                 aria-current={actif ? "page" : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-sm font-medium transition-colors duration-300 sm:min-h-11 sm:flex-row sm:gap-2 sm:rounded-full sm:px-5 sm:ring-1 ${
+                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 ${TAILLE_LIBELLE[liens.length] ?? "text-sm"} font-medium sm:text-sm sm:tracking-normal transition-colors duration-300 sm:min-h-11 sm:flex-row sm:gap-2 sm:rounded-full sm:px-5 sm:ring-1 ${
                   actif ? "text-accent sm:bg-accent-doux sm:ring-transparent" : "text-encre-2 hover:text-encre sm:ring-trait sm:hover:bg-coque"
                 }`}
               >
