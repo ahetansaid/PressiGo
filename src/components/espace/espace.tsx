@@ -1,6 +1,9 @@
 import { Suspense } from "react";
 import { BasculeTheme } from "../bascule-theme";
 import { Logo } from "../logo";
+import Link from "next/link";
+import { Icone } from "../icone";
+import { BandeauMotDePasse } from "./bandeau-mot-de-passe";
 import { BoutonDeconnexion } from "./bouton-deconnexion";
 import { Cloche } from "./notifications";
 import { exigerUtilisateur } from "@/lib/dal";
@@ -29,21 +32,33 @@ export function Espace({
 }) {
   return (
     <>
-      <header className="sticky top-[calc(env(safe-area-inset-top,0px)+0.75rem)] z-30 px-4">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 rounded-full bg-surface/80 py-1.5 pr-1.5 pl-4 shadow-fusion ring-1 ring-trait backdrop-blur-xl">
+      {/* sous 640 px, marges et espacements resserrés : 5 cibles de 44 px tiennent à 320 px (zoom 200 %) */}
+      <header className="sticky top-[calc(env(safe-area-inset-top,0px)+0.75rem)] z-30 px-2 sm:px-4">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-1 rounded-full bg-surface/80 py-1.5 pr-1.5 pl-2.5 shadow-fusion ring-1 ring-trait backdrop-blur-xl sm:gap-3 sm:pr-1.5 sm:pl-4">
           <Logo />
-          <div className="flex items-center gap-1">
+          <div className="flex items-center sm:gap-1">
             {/* lit la session : sous Suspense, rien n'est affiché tant qu'elle n'est pas vérifiée */}
             <Suspense fallback={null}>
               <Cloche />
             </Suspense>
             <BasculeTheme />
+            <Link
+              href="/compte/mot-de-passe"
+              aria-label="Mon mot de passe"
+              title="Mon mot de passe"
+              className="grid size-11 place-items-center rounded-full text-encre-2 transition-colors duration-500 hover:bg-coque hover:text-encre"
+            >
+              <Icone nom="bouclier" className="size-5" />
+            </Link>
             <BoutonDeconnexion />
           </div>
         </div>
       </header>
       {navigation}
       <main id="contenu" tabIndex={-1} className={`mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-8 ${navigation ? "pb-28 sm:pb-12" : ""}`}>
+        <Suspense fallback={null}>
+          <BandeauMotDePasse />
+        </Suspense>
         <Suspense fallback={<p className="text-encre-2">Vérification de votre session…</p>}>
           <Protege role={role} titre={titre}>
             {children}

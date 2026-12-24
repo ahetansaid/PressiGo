@@ -77,6 +77,8 @@ export const utilisateurs = pgTable(
     /** zone de prospection, pour les partenaires */
     zone: text(),
     actif: boolean().notNull().default(true),
+    /** mot de passe provisoire donné par l'administrateur : à changer avant tout accès */
+    motDePasseAChanger: boolean().notNull().default(false),
     creeLe: cree(),
     modifieLe: modifie(),
   },

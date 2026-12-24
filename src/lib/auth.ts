@@ -55,6 +55,7 @@ export const auth = betterAuth({
       role: { type: "string", required: true, input: false },
       zone: { type: "string", required: false, input: false },
       actif: { type: "boolean", required: true, defaultValue: true, input: false },
+      motDePasseAChanger: { type: "boolean", required: false, defaultValue: false, input: false },
     },
   },
 

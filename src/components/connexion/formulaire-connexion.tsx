@@ -74,7 +74,9 @@ export function FormulaireConnexion() {
     "w-full min-h-12 rounded-2xl bg-surface px-4 text-base text-encre ring-1 ring-trait transition-shadow duration-300 ease-ressort placeholder:text-encre-2/70 focus:outline-none focus:ring-2 focus:ring-accent aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-alerte";
 
   return (
-    <form onSubmit={soumettre} noValidate className="mt-8 grid gap-5" aria-describedby={erreur ? ids.err : undefined}>
+    // method/action : si l'envoi part avant le chargement du JavaScript, le navigateur poste le
+    // formulaire au lieu d'un GET qui mettrait le mot de passe dans l'adresse (historique, journaux).
+    <form method="post" action="/connexion" onSubmit={soumettre} noValidate className="mt-8 grid gap-5" aria-describedby={erreur ? ids.err : undefined}>
       <div className="grid gap-1.5">
         <label htmlFor={ids.tel} className="font-medium">
           Numéro de téléphone <span className="text-sm font-normal text-encre-2">(obligatoire)</span>
