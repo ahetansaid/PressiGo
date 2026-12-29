@@ -1,0 +1,57 @@
+# Contrôles automatiques : à chaque push et à chaque pull request.
+# Une base PostgreSQL jetable sert aux tests d'intégration (ils créent leurs propres bases <base>_test_*).
+name: Contrôles
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: controles-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  controles:
+    name: Types, lint, tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: pressigo
+          POSTGRES_PASSWORD: ci-seulement
+          POSTGRES_DB: pressigo
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pressigo"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # valeurs propres à la CI, sans aucun lien avec la préproduction ni la production
+      DATABASE_URL: postgres://pressigo:ci-seulement@127.0.0.1:5432/pressigo
+      BETTER_AUTH_SECRET: ci-uniquement-pas-un-vrai-secret-0123456789
+      BETTER_AUTH_URL: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Types
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Migrations sur la base de CI
+        run: npm run db:migrate
+      - name: Tests (unitaires et intégration)
+        run: npm test
+      - name: Build
+        run: npm run build

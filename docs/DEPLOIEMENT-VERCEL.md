@@ -63,11 +63,28 @@ vercel deploy --target preview
 
 Supprimer ensuite le fichier tiré par `vercel env pull`.
 
+## Déploiement continu (en place depuis le 29/12/2026)
+
+| Événement | Ce qui se passe |
+|---|---|
+| push sur n'importe quelle branche, pull request | GitHub Actions « Contrôles » : types, lint, migrations + tests sur une base PostgreSQL jetable, build |
+| push sur une branche autre que `main` | Vercel construit une **preview** (protégée par l'authentification Vercel) |
+| push sur `main` | **aucun déploiement** (`git.deploymentEnabled.main = false` dans `vercel.json`) tant que l'hébergement définitif n'est pas décidé |
+| changement de schéma | **jamais automatique** : Actions > « Migrer la préprod » > *Run workflow*, taper `MIGRER` |
+
+Le dépôt est relié au projet Vercel (`vercel git connect`). Le workflow de migration lit le secret
+`NEON_DATABASE_URL_UNPOOLED` de l'environnement GitHub **preprod** (Settings > Environments) :
+l'adresse Neon directe, sans `-pooler`. On peut y exiger une approbation avant chaque exécution.
+Le workflow refuse une adresse vide, une adresse `-pooler` ou une cible qui n'est pas Neon.
+
+Ordre à respecter quand une branche change le schéma : fusion relue → « Migrer la préprod » → push
+(ou redéploiement) de la preview. Une preview dont le code attend des colonnes absentes échoue à l'exécution.
+
 ## Chaque mise à jour
 
-1. Tests, tsc et lint au vert ; si le schéma a changé, migrations sur Neon avec `DATABASE_URL_UNPOOLED`.
-2. `vercel deploy --target preview`.
-3. Vérifier (ci-dessous).
+1. Pousser la branche : les contrôles et la preview partent seuls.
+2. Si le schéma a changé : workflow « Migrer la préprod ».
+3. Vérifier (ci-dessous). Le déploiement manuel `vercel deploy --target preview` reste possible.
 
 ## Vérifier
 

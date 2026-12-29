@@ -1,0 +1,53 @@
+# Migrations de la base de préproduction (Neon), lancées À LA MAIN depuis l'onglet Actions.
+# Jamais automatiques : toutes les previews partagent la même base, une migration doit être relue.
+# Secret requis (Settings > Environments > preprod) : NEON_DATABASE_URL_UNPOOLED,
+# l'adresse Neon SANS « -pooler » (variable DATABASE_URL_UNPOOLED du projet Vercel, environnement Preview).
+name: Migrer la préprod
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: "Tapez MIGRER pour confirmer"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrer-preprod
+  cancel-in-progress: false
+
+jobs:
+  migrer:
+    name: drizzle-kit migrate sur Neon (préprod)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # l'environnement « preprod » porte le secret ; on peut y exiger une approbation
+    environment: preprod
+    steps:
+      - name: Confirmation
+        if: ${{ inputs.confirmation != 'MIGRER' }}
+        run: |
+          echo "::error::Confirmation absente : tapez MIGRER."
+          exit 1
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Vérifier la cible
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL_UNPOOLED }}
+        run: |
+          case "$DATABASE_URL" in
+            "") echo "::error::Secret NEON_DATABASE_URL_UNPOOLED absent."; exit 1 ;;
+            *-pooler*) echo "::error::Adresse avec -pooler : il faut l'adresse directe."; exit 1 ;;
+            *neon.tech*) echo "Cible : Neon (adresse directe)." ;;
+            *) echo "::error::Cible inattendue (pas Neon)."; exit 1 ;;
+          esac
+      - name: Migrer
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL_UNPOOLED }}
+        run: npm run db:migrate
