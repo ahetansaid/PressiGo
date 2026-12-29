@@ -41,6 +41,10 @@ L'intégration Neon ajoute d'autres variables (`PG*`, `POSTGRES_*`, `NEON_*`, `A
   `.env.example` : retirer cette ligne.
 - `vercel curl` crée de lui-même un secret *Protection Bypass for Automation* sur le projet : le révoquer
   après usage (voir « Vérifier »).
+- **Sous Git Bash, `vercel api /v1/...` échoue** (« Invalid arguments. Use an API path starting with / ») :
+  MSYS convertit `/v1/...` en chemin Windows. Préfixer `MSYS_NO_PATHCONV=1`, ou lancer depuis PowerShell.
+- Le mot de passe des comptes de démonstration sur Neon n'est **pas** celui de la base locale : il a été
+  affiché une seule fois au seed. Pour tester les écrans connectés, il faut celui de l'équipe.
 
 ## Première mise en place (faite le 16/12/2026)
 
@@ -72,7 +76,8 @@ Supprimer ensuite le fichier tiré par `vercel env pull`.
   propriétaire, 404 pour un autre partenaire et sans session), en-têtes de sécurité.
 - Pour tester hors navigateur connecté à Vercel, un secret de contournement est nécessaire : le révoquer ensuite
   ```
-  echo '{"revoke":{"secret":"<secret>","regenerate":false}}' | vercel api /v1/projects/<projectId>/protection-bypass -X PATCH --input -
+  echo '{"generate":{"note":"<motif>"}}' | MSYS_NO_PATHCONV=1 vercel api /v1/projects/<projectId>/protection-bypass -X PATCH --input -
+  echo '{"revoke":{"secret":"<secret>","regenerate":false}}' | MSYS_NO_PATHCONV=1 vercel api /v1/projects/<projectId>/protection-bypass -X PATCH --input -
   ```
 
 ## Avant toute ouverture au public
