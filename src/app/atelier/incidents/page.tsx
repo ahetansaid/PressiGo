@@ -5,6 +5,7 @@ import { ListeIncidents } from "@/components/commande/incidents";
 import { Icone } from "@/components/icone";
 import { exigerUtilisateur } from "@/lib/dal";
 import { incidentsDuPressing } from "@/lib/services/incidents";
+import { EtatVide } from "@/components/etat-vide";
 
 export const metadata: Metadata = { title: "Incidents" };
 export const instant = false; // session vérifiée à chaque navigation : voir ../layout.tsx
@@ -42,7 +43,7 @@ async function Incidents({ searchParams }: { searchParams: PageProps<"/atelier/i
       ) : null}
 
       {incidents.length === 0 ? (
-        <p className="rounded-2xl bg-creux px-5 py-4 text-encre-2 ring-1 ring-trait">Aucun incident signalé pour le moment.</p>
+        <EtatVide fini>Aucun incident signalé pour le moment.</EtatVide>
       ) : (
         <ListeIncidents incidents={incidents} lienCommande="/atelier/commandes" />
       )}

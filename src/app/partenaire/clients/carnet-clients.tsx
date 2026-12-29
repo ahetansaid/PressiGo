@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { Icone } from "@/components/icone";
+import { EtatVide } from "@/components/etat-vide";
 import { CLASSE_CHAMP, FormulaireClient } from "@/components/partenaire/formulaire-client";
 import { formaterTelephone } from "@/domain/telephone";
 import type { ResumeClient } from "@/lib/services/lectures-partenaire";
@@ -49,7 +50,7 @@ export function CarnetClients({ clients }: { clients: ResumeClient[] }) {
           />
         </div>
       ) : (
-        <p className="rounded-2xl bg-creux px-5 py-4 text-encre-2 ring-1 ring-trait">Votre carnet est vide pour le moment.</p>
+        <EtatVide>Votre carnet est vide pour le moment.</EtatVide>
       )}
 
       <p className="sr-only" aria-live="polite">

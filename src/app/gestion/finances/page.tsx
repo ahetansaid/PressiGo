@@ -8,6 +8,7 @@ import { lirePeriode } from "@/domain/finances";
 import { formaterFCFA } from "@/domain/montants";
 import { exigerUtilisateur } from "@/lib/dal";
 import { mouvementsDeLaPeriode, situationFinanciere, type Mouvement } from "@/lib/services/finances";
+import { EtatVide } from "@/components/etat-vide";
 
 export const metadata: Metadata = { title: "Finances" };
 export const instant = false; // session vérifiée à chaque navigation : voir ../layout.tsx
@@ -76,7 +77,7 @@ async function Finances({ searchParams }: { searchParams: PageProps<"/gestion/fi
           </p>
         ) : null}
         {mouvements.length === 0 ? (
-          <p className="rounded-2xl bg-creux px-5 py-4 text-encre-2 ring-1 ring-trait">Aucun mouvement sur cette période.</p>
+          <EtatVide>Aucun mouvement sur cette période.</EtatVide>
         ) : (
           <div className="overflow-x-auto rounded-3xl bg-surface ring-1 ring-trait" role="region" aria-labelledby="legende-mouvements" tabIndex={0}>
             <table className="w-full min-w-[40rem] text-left">

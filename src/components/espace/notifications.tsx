@@ -7,6 +7,7 @@ import { mesNotifications, nombreNonLues } from "@/lib/services/notifications";
 import type { Role } from "@/domain/commande/machine";
 import { Icone, type NomIcone } from "../icone";
 import { BoutonToutLire } from "./bouton-tout-lire";
+import { EtatVide } from "@/components/etat-vide";
 
 const ICONE: Record<string, NomIcone> = { commande: "sac", incident: "alerte", paiement: "portefeuille", rappel_solde: "portefeuille" };
 
@@ -52,7 +53,7 @@ export async function PageNotifications({ role }: { role: Role }) {
       </div>
 
       {liste.length === 0 ? (
-        <p className="rounded-2xl bg-creux px-5 py-4 text-encre-2 ring-1 ring-trait">Aucune notification pour le moment.</p>
+        <EtatVide>Aucune notification pour le moment.</EtatVide>
       ) : (
         <ul className="grid gap-2">
           {liste.map((x) => {

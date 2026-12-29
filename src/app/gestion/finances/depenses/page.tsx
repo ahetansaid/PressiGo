@@ -9,6 +9,7 @@ import { formaterFCFA } from "@/domain/montants";
 import { exigerUtilisateur } from "@/lib/dal";
 import { depensesDeLaPeriode } from "@/lib/services/finances";
 import { FormulaireDepense } from "./formulaire-depense";
+import { EtatVide } from "@/components/etat-vide";
 
 export const metadata: Metadata = { title: "Dépenses et achats" };
 export const instant = false; // session vérifiée à chaque navigation : voir ../../layout.tsx
@@ -63,7 +64,7 @@ async function Depenses({ searchParams }: { searchParams: PageProps<"/gestion/fi
           </p>
         ) : null}
         {depenses.length === 0 ? (
-          <p className="rounded-2xl bg-creux px-5 py-4 text-encre-2 ring-1 ring-trait">Aucune dépense sur cette période.</p>
+          <EtatVide>Aucune dépense sur cette période.</EtatVide>
         ) : (
           <ul className="grid gap-2">
             {depenses.map((d) => (

@@ -7,6 +7,7 @@ import { formaterFCFA } from "@/domain/montants";
 import { exigerUtilisateur } from "@/lib/dal";
 import { comptesPartenaires } from "@/lib/services/paiements";
 import { BoutonRappel } from "./bouton-rappel";
+import { EtatVide } from "@/components/etat-vide";
 
 export const metadata: Metadata = { title: "Comptes partenaires" };
 export const instant = false; // session vérifiée à chaque navigation : voir ../layout.tsx
@@ -50,7 +51,7 @@ async function Comptes() {
       </dl>
 
       {comptes.length === 0 ? (
-        <p className="rounded-2xl bg-creux px-5 py-4 text-encre-2 ring-1 ring-trait">Aucun partenaire dans ce pressing.</p>
+        <EtatVide>Aucun partenaire dans ce pressing.</EtatVide>
       ) : (
         <div className="overflow-x-auto rounded-3xl bg-surface ring-1 ring-trait" role="region" aria-labelledby="titre-tableau" tabIndex={0}>
           <table className="w-full min-w-[44rem] text-left">

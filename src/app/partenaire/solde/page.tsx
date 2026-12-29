@@ -9,6 +9,7 @@ import { LIBELLE_MODE_PAIEMENT } from "@/domain/paiement";
 import { exigerUtilisateur } from "@/lib/dal";
 import { compteDuPartenaire } from "@/lib/services/paiements";
 import { FormulairePaiement } from "./formulaire-paiement";
+import { EtatVide } from "@/components/etat-vide";
 
 export const metadata: Metadata = { title: "Mon solde" };
 export const instant = false; // session vérifiée à chaque navigation : voir ../layout.tsx
@@ -72,7 +73,7 @@ async function Solde() {
           Mes paiements · {c.paiements.length}
         </h2>
         {c.paiements.length === 0 ? (
-          <p className="rounded-2xl bg-creux px-5 py-4 text-encre-2 ring-1 ring-trait">Aucun paiement déclaré pour le moment.</p>
+          <EtatVide>Aucun paiement déclaré pour le moment.</EtatVide>
         ) : (
           <ul className="grid gap-2">
             {c.paiements.map((p) => (
@@ -103,7 +104,7 @@ async function Solde() {
         </h2>
         <p className="-mt-1 text-[0.9375rem] text-encre-2">Chaque paiement confirmé règle d&apos;abord les commandes les plus anciennes.</p>
         {aRegler.length === 0 ? (
-          <p className="rounded-2xl bg-creux px-5 py-4 text-encre-2 ring-1 ring-trait">Aucune commande à régler.</p>
+          <EtatVide>Aucune commande à régler.</EtatVide>
         ) : (
           <ul className="grid gap-2">
             {aRegler.map((x) => (

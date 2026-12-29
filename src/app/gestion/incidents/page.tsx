@@ -6,6 +6,7 @@ import { LIBELLE_STATUT_INCIDENT, STATUTS_INCIDENT, type StatutIncident } from "
 import { exigerUtilisateur } from "@/lib/dal";
 import { incidentsAGerer } from "@/lib/services/incidents";
 import { DecisionIncident } from "./decision-incident";
+import { EtatVide } from "@/components/etat-vide";
 
 export const metadata: Metadata = { title: "Incidents" };
 export const instant = false; // session vérifiée à chaque navigation : voir ../layout.tsx
@@ -50,7 +51,7 @@ async function Incidents({ searchParams }: { searchParams: PageProps<"/gestion/i
           {ouverts.length > 0 ? <span className="text-base font-normal text-encre-2">(le plus ancien en premier)</span> : null}
         </h2>
         {ouverts.length === 0 ? (
-          <p className="rounded-2xl bg-creux px-5 py-4 text-encre-2 ring-1 ring-trait">Aucun incident en cours.</p>
+          <EtatVide fini>Aucun incident en cours.</EtatVide>
         ) : (
           <ListeIncidents
             incidents={ouverts}
@@ -65,7 +66,7 @@ async function Incidents({ searchParams }: { searchParams: PageProps<"/gestion/i
           <Icone nom="journal" /> Derniers clos · {clos.length}
         </h2>
         {clos.length === 0 ? (
-          <p className="rounded-2xl bg-creux px-5 py-4 text-encre-2 ring-1 ring-trait">Aucun incident clos pour le moment.</p>
+          <EtatVide>Aucun incident clos pour le moment.</EtatVide>
         ) : (
           <ListeIncidents incidents={clos} avecPartenaire />
         )}

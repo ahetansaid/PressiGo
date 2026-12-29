@@ -5,6 +5,7 @@ import { Icone } from "@/components/icone";
 import { formaterHorodatage } from "@/domain/dates";
 import { exigerUtilisateur } from "@/lib/dal";
 import { remisesAtelier, type RemiseAtelier } from "@/lib/services/lectures-atelier";
+import { EtatVide } from "@/components/etat-vide";
 
 export const metadata: Metadata = { title: "Remises au partenaire" };
 export const instant = false; // session vérifiée à chaque navigation : voir ../layout.tsx
@@ -32,7 +33,7 @@ async function Remises() {
           <Icone nom="horloge" /> En attente du partenaire · {enAttente.length}
         </h2>
         {enAttente.length === 0 ? (
-          <p className="rounded-2xl bg-creux px-5 py-4 text-encre-2 ring-1 ring-trait">Aucune commande prête en attente.</p>
+          <EtatVide>Aucune commande prête en attente.</EtatVide>
         ) : (
           <Liste remises={enAttente} libelle="Prête depuis" etat="attente" />
         )}
@@ -43,7 +44,7 @@ async function Remises() {
           <Icone nom="check" /> Remises confirmées aujourd&apos;hui · {confirmeesAujourdhui.length}
         </h2>
         {confirmeesAujourdhui.length === 0 ? (
-          <p className="rounded-2xl bg-creux px-5 py-4 text-encre-2 ring-1 ring-trait">Aucune remise confirmée aujourd&apos;hui.</p>
+          <EtatVide>Aucune remise confirmée aujourd&apos;hui.</EtatVide>
         ) : (
           <Liste remises={confirmeesAujourdhui} libelle="Confirmée le" etat="ok" />
         )}

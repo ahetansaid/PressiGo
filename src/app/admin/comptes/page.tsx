@@ -9,6 +9,7 @@ import { formaterTelephone } from "@/domain/telephone";
 import { exigerUtilisateur } from "@/lib/dal";
 import { listerComptes, type Compte } from "@/lib/services/admin";
 import { FormulaireCompte } from "./formulaire-compte";
+import { EtatVide } from "@/components/etat-vide";
 
 export const metadata: Metadata = { title: "Comptes" };
 export const instant = false; // session vérifiée à chaque navigation : voir ../layout.tsx
@@ -48,7 +49,7 @@ async function Comptes() {
               {PLURIEL[role]} · {liste.length}
             </h2>
             {liste.length === 0 ? (
-              <p className="rounded-2xl bg-creux px-5 py-4 text-encre-2 ring-1 ring-trait">Aucun compte.</p>
+              <EtatVide>Aucun compte.</EtatVide>
             ) : (
               <ul className="grid gap-2">
                 {liste.map((c) => (

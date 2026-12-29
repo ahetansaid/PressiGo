@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
 import { enregistrerIncident, type EtatIncident } from "../../actions";
 import { Icone } from "@/components/icone";
+import { EtatVide } from "@/components/etat-vide";
 import { CLASSE_CHAMP } from "@/components/partenaire/formulaire-client";
 import { LIBELLE_ETAPE } from "@/components/partenaire/etat-commande";
 import { LIBELLE_TYPE_INCIDENT, TYPES_INCIDENT } from "@/domain/incident";
@@ -65,9 +66,9 @@ export function FormulaireIncident({
 
   if (commandes.length === 0) {
     return (
-      <p className="rounded-2xl bg-creux px-5 py-4 text-encre-2 ring-1 ring-trait">
+      <EtatVide>
         Aucune commande n&apos;est au pressing en ce moment. Un incident se déclare entre la réception et la récupération par le partenaire.
-      </p>
+      </EtatVide>
     );
   }
 

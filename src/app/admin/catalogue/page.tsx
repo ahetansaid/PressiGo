@@ -6,6 +6,7 @@ import { formaterFCFA } from "@/domain/montants";
 import { exigerUtilisateur } from "@/lib/dal";
 import { listerCatalogue } from "@/lib/services/admin";
 import { FormulaireArticle } from "./formulaire-article";
+import { EtatVide } from "@/components/etat-vide";
 
 export const metadata: Metadata = { title: "Catalogue et tarifs" };
 export const instant = false; // session vérifiée à chaque navigation : voir ../layout.tsx
@@ -67,7 +68,7 @@ async function Catalogue({ searchParams }: { searchParams: PageProps<"/admin/cat
 }
 
 function Tableau({ articles, legende }: { articles: Awaited<ReturnType<typeof listerCatalogue>>; legende: string }) {
-  if (articles.length === 0) return <p className="rounded-2xl bg-creux px-5 py-4 text-encre-2 ring-1 ring-trait">Aucun article.</p>;
+  if (articles.length === 0) return <EtatVide>Aucun article.</EtatVide>;
   const id = `legende-${legende.length}`;
   return (
     // relative : le libellé sr-only (position absolue) reste dans la zone défilante au lieu d'élargir la page

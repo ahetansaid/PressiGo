@@ -8,6 +8,7 @@ import { LIBELLE_MODE_PAIEMENT } from "@/domain/paiement";
 import { exigerUtilisateur } from "@/lib/dal";
 import { paiementsDuPressing, type PaiementATraiter } from "@/lib/services/paiements";
 import { DecisionPaiement } from "./decision-paiement";
+import { EtatVide } from "@/components/etat-vide";
 
 export const metadata: Metadata = { title: "Paiements des partenaires" };
 export const instant = false; // session vérifiée à chaque navigation : voir ../layout.tsx
@@ -58,7 +59,7 @@ async function Paiements({ searchParams }: { searchParams: PageProps<"/gestion/p
           {aTraiter.length > 0 ? <span className="text-base font-normal text-encre-2">({formaterFCFA(total)} au total)</span> : null}
         </h2>
         {aTraiter.length === 0 ? (
-          <p className="rounded-2xl bg-creux px-5 py-4 text-encre-2 ring-1 ring-trait">Aucun paiement en attente de confirmation.</p>
+          <EtatVide fini>Aucun paiement en attente de confirmation.</EtatVide>
         ) : (
           <ul className="grid gap-3">
             {aTraiter.map((p) => (
@@ -76,7 +77,7 @@ async function Paiements({ searchParams }: { searchParams: PageProps<"/gestion/p
           <Icone nom="journal" /> Derniers traités · {traites.length}
         </h2>
         {traites.length === 0 ? (
-          <p className="rounded-2xl bg-creux px-5 py-4 text-encre-2 ring-1 ring-trait">Aucun paiement traité pour le moment.</p>
+          <EtatVide>Aucun paiement traité pour le moment.</EtatVide>
         ) : (
           <ul className="grid gap-2">
             {traites.map((p) => (

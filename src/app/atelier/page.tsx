@@ -48,7 +48,7 @@ async function Tableau() {
         </Link>
       </div>
 
-      <div className="mt-6 grid gap-4 lg:auto-cols-[minmax(15rem,1fr)] lg:grid-flow-col lg:overflow-x-auto lg:pb-2">
+      <div className="relative mt-6 grid gap-4 lg:auto-cols-[minmax(15rem,1fr)] lg:grid-flow-col lg:overflow-x-auto lg:pb-2">
         {colonnes.map((col) => (
           <section key={col.cle} aria-labelledby={`col-${col.cle}`} className="rounded-3xl bg-creux p-3 ring-1 ring-trait">
             <h2 id={`col-${col.cle}`} className="flex items-center justify-between gap-2 px-2 py-1.5 font-semibold">

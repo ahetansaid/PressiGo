@@ -7,6 +7,7 @@ import { ajouterJours, formaterHorodatage, jourLocal } from "@/domain/dates";
 import { LIBELLE_ROLE } from "@/domain/roles";
 import { exigerUtilisateur } from "@/lib/dal";
 import { lireJournal, listerCatalogue, listerComptes } from "@/lib/services/admin";
+import { EtatVide } from "@/components/etat-vide";
 
 export const metadata: Metadata = { title: "Administration" };
 export const instant = false; // session vérifiée à chaque navigation : voir ./layout.tsx
@@ -76,7 +77,7 @@ async function Accueil() {
           </Link>
         </div>
         {entrees.length === 0 ? (
-          <p className="rounded-2xl bg-creux px-5 py-4 text-encre-2 ring-1 ring-trait">Aucune action ces 30 derniers jours.</p>
+          <EtatVide>Aucune action ces 30 derniers jours.</EtatVide>
         ) : (
           <ol className="grid gap-2">
             {entrees.slice(0, 8).map((e) => (

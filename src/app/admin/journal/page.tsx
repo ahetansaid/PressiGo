@@ -9,6 +9,7 @@ import { lirePeriode } from "@/domain/finances";
 import { LIBELLE_ROLE } from "@/domain/roles";
 import { exigerUtilisateur } from "@/lib/dal";
 import { lireJournal, listerComptes, type EntreeJournal } from "@/lib/services/admin";
+import { EtatVide } from "@/components/etat-vide";
 
 export const metadata: Metadata = { title: "Journal d'activité" };
 export const instant = false; // session vérifiée à chaque navigation : voir ../layout.tsx
@@ -116,7 +117,7 @@ async function Journal({ searchParams }: { searchParams: PageProps<"/admin/journ
           <span className="text-base font-normal text-encre-2"> · de la plus récente à la plus ancienne</span>
         </h2>
         {entrees.length === 0 ? (
-          <p className="rounded-2xl bg-creux px-5 py-4 text-encre-2 ring-1 ring-trait">Aucune action ne correspond à ces filtres.</p>
+          <EtatVide>Aucune action ne correspond à ces filtres.</EtatVide>
         ) : (
           <ol className="grid gap-2">
             {entrees.map((e) => (
