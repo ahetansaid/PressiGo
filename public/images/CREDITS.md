@@ -6,7 +6,9 @@ Elles sont **hébergées dans le projet** : on ne lie jamais directement les ser
 
 | Fichier | Usage | Photo Pexels | Photographe |
 |---|---|---|---|
-| `accueil-chemises-cintres.jpg` | grand visuel de la page d'accueil | [n° 8483487](https://www.pexels.com/photo/8483487/) | à compléter |
+| `accueil-portant-pastel.jpg` | scène 3D du héros (page d'accueil) | [n° 8387119](https://www.pexels.com/photo/8387119/) | à compléter |
+| `connexion-serviettes-pastel.jpg` | panneau de la page de connexion | [n° 19014682](https://www.pexels.com/photo/19014682/) | Dmitriy Steinke |
+| `accueil-chemises-cintres.jpg` | ancien grand visuel de la page d'accueil (plus utilisé) | [n° 8483487](https://www.pexels.com/photo/8483487/) | à compléter |
 | `partenaire-telephone.jpg` | section Partenaire | [n° 30677594](https://www.pexels.com/photo/30677594/) | à compléter |
 | `atelier-panier-linge.jpg` | section Atelier | [n° 31266419](https://www.pexels.com/photo/31266419/) | à compléter |
 | `soin-linge-etendu.jpg` | section « soin à chaque étape » | [n° 10565609](https://www.pexels.com/photo/10565609/) | à compléter |

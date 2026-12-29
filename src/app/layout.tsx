@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f2ef" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f4f0" },
     { media: "(prefers-color-scheme: dark)", color: "#08090d" },
   ],
 };
@@ -37,7 +37,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: scriptTheme }} />
       </head>
-      <body className="min-h-full flex flex-col">
+      <body className="relative isolate min-h-full flex flex-col">
+        <div className="halos" aria-hidden="true" />
         <a href="#contenu" className="lien-evitement">
           Aller au contenu
         </a>
